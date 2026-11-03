@@ -177,7 +177,7 @@ namespace G4 {
             var uri = parameter?.get_string ();
             var playlist = parse_playlist_from_music_uri (uri);
             if (playlist != null)
-                _app.insert_after_current ((!)playlist);
+                _app.insert_at_next ((!)playlist);
         }
 
         private void scheme (SimpleAction action, Variant? state) {

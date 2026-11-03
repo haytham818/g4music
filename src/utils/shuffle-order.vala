@@ -48,6 +48,18 @@ namespace G4 {
             return index < 0 ? 0 : index;
         }
 
+        public void remove (int index) {
+            if (index < 0)
+                return;
+            for (var i = _pool_length - 1; i >= 0; i--) {
+                if (_pool[i] == index) {
+                    _pool[i] = _pool[_pool_length - 1];
+                    _pool_length--;
+                    return;
+                }
+            }
+        }
+
         public void remember (int index) {
             if (index < 0)
                 return;

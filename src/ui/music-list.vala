@@ -230,7 +230,7 @@ namespace G4 {
                     break;
 
                 case Button.INSERT:
-                    _app.insert_after_current (playlist);
+                    _app.insert_at_next (playlist);
                     break;
 
                 case Button.QUEUE:

@@ -30,6 +30,7 @@ namespace G4 {
         private ShuffleOrder _shuffle = new ShuffleOrder ();
         private int _next_index = -1;
         private int _requested_next_index = -1;
+        private GenericArray<string> _next_overrides = new GenericArray<string> ();
         private bool _store_external_changed = false;
         private Thumbnailer _thumbnailer = new Thumbnailer ();
         private bool _window_inited = false;
@@ -253,6 +254,7 @@ namespace G4 {
                     _current_list = value;
                     _current_list.items_changed.connect (on_music_list_changed);
                     _shuffle.reset ();
+                    _next_overrides = new GenericArray<string> ();
                     update_current_item ();
                 }
             }
@@ -376,6 +378,8 @@ namespace G4 {
                 if (_play_mode != mode) {
                     _play_mode = mode;
                     _shuffle.reset ();
+                    if (mode != PlayMode.SHUFFLE)
+                        _next_overrides = new GenericArray<string> ();
                     update_next_item ();
                     play_mode_changed (mode);
                 }
@@ -454,6 +458,35 @@ namespace G4 {
             return (int) position;
         }
 
+        //  Insert at the next position in order mode. In shuffle mode the visible
+        //  queue order is kept: new musics are appended and played next by an
+        //  explicit override, existing ones are just picked as the next music.
+        public int insert_at_next (Playlist playlist) {
+            if (_play_mode != PlayMode.SHUFFLE)
+                return insert_after_current (playlist);
+
+            var appended = new GenericArray<Music> (playlist.length);
+            foreach (var music in playlist.items) {
+                uint position = 0;
+                if (!_music_queue.find (music, out position))
+                    appended.add (music);
+            }
+            if (appended.length > 0) {
+                var position = _music_queue.get_n_items ();
+                _music_queue.splice (position, 0, (Object[]) appended.data);
+                list_modified = true;
+            }
+            foreach (var music in playlist.items) {
+                _next_overrides.add (music.uri);
+            }
+            if (appended.length > 0) {
+                update_current_item ();
+            } else {
+                update_next_item ();
+            }
+            return (int) _music_queue.get_n_items () - 1;
+        }
+
         public bool insert_to_queue (Playlist playlist, uint position = -1, bool play_now = false) {
             var changed = merge_items_to_store (_music_queue, playlist.items, ref position);
             list_modified |= changed;
@@ -507,6 +540,8 @@ namespace G4 {
                 next = _shuffle.next (count, _current_index);
             if (next >= 0 && next < count) {
                 _shuffle.remember (_current_index);
+                _shuffle.remove (next);
+                consume_override (next);
                 current_item = next;
             }
         }
@@ -845,11 +880,52 @@ namespace G4 {
             update_next_item ();
         }
 
+        private int next_override_index () {
+            while (_next_overrides.length > 0) {
+                var uri = _next_overrides[0];
+                var count = _music_queue.get_n_items ();
+                var exists = false;
+                for (var i = 0; i < count; i++) {
+                    var music = (Music) _music_queue.get_item ((uint) i);
+                    if (music.uri == uri) {
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists) {
+                    _next_overrides.remove_index (0);
+                    continue;
+                }
+                count = _current_list.get_n_items ();
+                for (var i = 0; i < count; i++) {
+                    var music = (Music) _current_list.get_item ((uint) i);
+                    if (music.uri == uri)
+                        return i;
+                }
+                //  Exists but hidden by the current filter, keep it pending.
+                return -1;
+            }
+            return -1;
+        }
+
+        private void consume_override (int index) {
+            if (_next_overrides.length > 0) {
+                var music = (Music?) _current_list.get_item ((uint) index);
+                if (music != null && ((!)(music)).uri == _next_overrides[0])
+                    _next_overrides.remove_index (0);
+            }
+        }
+
         private void update_next_item () {
             var count = (int) _current_list.get_n_items ();
-            var next_index = _play_mode == PlayMode.SHUFFLE
-                ? _shuffle.next (count, _current_index)
-                : _current_index + 1;
+            var next_index = -1;
+            if (_play_mode == PlayMode.SHUFFLE) {
+                next_index = next_override_index ();
+                if (next_index < 0)
+                    next_index = _shuffle.next (count, _current_index);
+            } else {
+                next_index = _current_index + 1;
+            }
             Music? next_music = null;
             if (next_index >= 0 && next_index < count)
                 next_music = (Music?) _current_list.get_item (next_index);

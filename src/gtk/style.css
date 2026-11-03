@@ -69,16 +69,16 @@ tabbar revealer box {
 }
 
 .lyrics-line-active .lyrics-main {
-    font-size: 112%;
+    font-size: 190%;
     font-weight: 550;
 }
 
 .lyrics-line-near .lyrics-main {
-    font-size: 96%;
+    font-size: 130%;
 }
 
 .lyrics-trans {
-    font-size: 82%;
+    font-size: 112%;
 }
 
 .lyrics-plain {
@@ -90,7 +90,11 @@ tabbar revealer box {
 }
 
 .lyrics-view-compact .lyrics-list row {
-    padding: 10px 8px;
+    padding: 8px 8px;
+}
+
+.lyrics-view-compact .lyrics-list .lyrics-line-active {
+    padding: 6px 8px;
 }
 
 .lyrics-view scrollbar {
@@ -99,14 +103,6 @@ tabbar revealer box {
     min-height: 0;
 }
 
-.lyrics-view-compact .lyrics-line-active .lyrics-main {
-    font-size: 104%;
-    font-weight: 550;
-}
-
-.lyrics-view-compact .lyrics-line-near .lyrics-main {
-    font-size: 98%;
-}
 
 .lyrics-status {
     font-size: 108%;

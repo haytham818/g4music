@@ -112,9 +112,9 @@ namespace G4 {
             _lyrics_view_wide.seek_requested.connect ((position) => _app.player.seek ((Gst.ClockTime) (position * 1000)));
             _lyrics_view_narrow.seek_requested.connect ((position) => _app.player.seek ((Gst.ClockTime) (position * 1000)));
 
-            _lyrics_revealer_wide = create_lyrics_revealer (_lyrics_view_wide, 148);
+            _lyrics_revealer_wide = create_lyrics_revealer (_lyrics_view_wide, 184);
             append (_lyrics_revealer_wide);
-            _lyrics_revealer_narrow = create_lyrics_revealer (_lyrics_view_narrow, 120);
+            _lyrics_revealer_narrow = create_lyrics_revealer (_lyrics_view_narrow, 168);
             append (_lyrics_revealer_narrow);
             leaflet.notify["folded"].connect (update_lyrics_views);
             app.settings.changed["lyrics-enabled"].connect (update_lyrics_views);

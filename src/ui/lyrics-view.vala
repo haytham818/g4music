@@ -66,7 +66,7 @@ namespace G4 {
 #if GTK_4_10
             var width = get_width ();
             var height = get_height ();
-            var fade = compact ? 18.0 : 30.0;
+            var fade = compact ? 14.0 : 22.0;
             if (width > 0 && height > 0 && height > fade * 2) {
                 var rect = Graphene.Rect ();
                 rect.init (0, 0, width, height);

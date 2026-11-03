@@ -149,7 +149,7 @@ namespace G4 {
             var reveal = _leaflet.folded && enabled && _last_height >= 560;
             //  Give the lyrics a few readable lines on shorter windows by
             //  letting the cover shrink a little; keep its full size otherwise.
-            music_cover.pixel_size = reveal ? (_last_height - 440).clamp (144, 256) : 256;
+            music_cover.pixel_size = reveal ? (_last_height - 490).clamp (96, 256) : 256;
             lyrics_revealer.vexpand = reveal;
             lyrics_revealer.set_reveal_child (reveal);
         }

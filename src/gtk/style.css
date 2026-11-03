@@ -41,21 +41,27 @@ tabbar revealer box {
     background: none;
     background-color: transparent;
     padding: 7px 10px;
-    transition: opacity 160ms ease-in-out;
 }
 
 .lyrics-list row:hover {
     background: none;
     background-color: transparent;
-    opacity: 1;
 }
 
 .lyrics-line {
-    opacity: 0.55;
+    opacity: 0;
+}
+
+.lyrics-line-near {
+    opacity: 0.5;
 }
 
 .lyrics-line-active {
     opacity: 1;
+}
+
+.lyrics-list .lyrics-line-active {
+    padding: 4px 10px;
 }
 
 .lyrics-main {
@@ -67,9 +73,12 @@ tabbar revealer box {
     font-weight: 550;
 }
 
+.lyrics-line-near .lyrics-main {
+    font-size: 96%;
+}
+
 .lyrics-trans {
-    font-size: 85%;
-    opacity: 0.75;
+    font-size: 82%;
 }
 
 .lyrics-plain {
@@ -84,7 +93,7 @@ tabbar revealer box {
     padding: 10px 8px;
 }
 
-.lyrics-view-compact scrollbar {
+.lyrics-view scrollbar {
     opacity: 0;
     min-width: 0;
     min-height: 0;
@@ -95,8 +104,8 @@ tabbar revealer box {
     font-weight: 550;
 }
 
-.lyrics-view-compact .lyrics-trans {
-    font-size: 90%;
+.lyrics-view-compact .lyrics-line-near .lyrics-main {
+    font-size: 98%;
 }
 
 .lyrics-status {

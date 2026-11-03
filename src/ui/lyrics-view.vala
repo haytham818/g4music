@@ -28,6 +28,8 @@ namespace G4 {
         private int64 _scroll_paused_until = 0;
         private bool _applying_scroll = false;
         private bool _scroll_retry = false;
+        private bool _scroll_pending = false;
+        private bool _scroll_animate = false;
 
         public LyricsView (bool compact) {
             Object (compact: compact);
@@ -39,6 +41,7 @@ namespace G4 {
                 add_css_class ("lyrics-view-compact");
             scrolled.vadjustment.value_changed.connect (on_scroll_changed);
             scrolled.vadjustment.notify["page-size"].connect (on_page_size_changed);
+            list_box.notify["height"].connect (() => on_list_box_allocated ());
             list_box.row_activated.connect (on_row_activated);
         }
 
@@ -56,7 +59,7 @@ namespace G4 {
 
             rebuild (manager.lyric);
             update_active (manager.current_index, false);
-            run_idle_once (() => scroll_to_active (false));
+            request_scroll (false);
         }
 
         public override void snapshot (Gtk.Snapshot snapshot) {
@@ -99,7 +102,7 @@ namespace G4 {
             rebuild (lyric);
             var manager = _manager;
             update_active (manager != null ? ((!)manager).current_index : -1, false);
-            run_idle_once (() => scroll_to_active (false));
+            request_scroll (false);
         }
 
         private void on_line_changed (int index) {
@@ -180,7 +183,7 @@ namespace G4 {
         }
 
         private Gtk.ListBoxRow create_line_row (LyricLine line) {
-            var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 2);
+            var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 1);
             box.halign = Gtk.Align.FILL;
             box.hexpand = true;
 
@@ -207,8 +210,10 @@ namespace G4 {
                 label.halign = Gtk.Align.FILL;
                 label.xalign = 0.5f;
                 label.justify = Gtk.Justification.CENTER;
-                label.wrap = true;
-                label.wrap_mode = Pango.WrapMode.WORD_CHAR;
+                label.lines = 1;
+                label.ellipsize = Pango.EllipsizeMode.END;
+                label.tooltip_text = ((!)trans).strip ();
+                label.visible = false;
                 box.append (label);
             }
 
@@ -239,6 +244,17 @@ namespace G4 {
             return row;
         }
 
+        private void set_translation_visible (Gtk.ListBoxRow row, bool visible) {
+            if (compact)
+                return;
+            var box = row.child as Gtk.Box;
+            if (box == null)
+                return;
+            var child = ((!)box).get_last_child ();
+            if (child != null && ((!)child).has_css_class ("lyrics-trans"))
+                ((!)child).visible = visible;
+        }
+
         private void update_active (int index, bool animate) {
             if (!_synced || _rows.length == 0) {
                 _active_index = -1;
@@ -249,19 +265,27 @@ namespace G4 {
             if (index < -1)
                 index = -1;
 
-            if (index == _active_index) {
-                if (animate && index >= 0)
-                    scroll_to_active (true);
-                return;
-            }
-            if (_active_index >= 0 && _active_index < _rows.length)
-                _rows[_active_index].remove_css_class ("lyrics-line-active");
             _active_index = index;
-            if (index >= 0) {
-                _rows[index].add_css_class ("lyrics-line-active");
-                if (animate)
-                    scroll_to_active (true);
+            for (var i = 0; i < _rows.length; i++) {
+                var row = _rows[i];
+                row.remove_css_class ("lyrics-line-active");
+                row.remove_css_class ("lyrics-line-near");
+
+                var readable = index >= 0 && i >= index - 1 && i <= index + 1;
+                row.opacity = readable ? 1.0 : 0.0;
+                row.activatable = readable;
+                row.can_focus = readable;
+                if (index >= 0) {
+                    if (i == index)
+                        row.add_css_class ("lyrics-line-active");
+                    else if (i == index - 1 || i == index + 1)
+                        row.add_css_class ("lyrics-line-near");
+                }
+                set_translation_visible (row, index >= 0 && i == index);
             }
+
+            if (animate && index >= 0)
+                request_scroll (true);
         }
 
         private void on_scroll_changed () {
@@ -272,9 +296,27 @@ namespace G4 {
 
         private void on_page_size_changed () {
             if (_synced)
-                run_timeout_once (20, () => scroll_to_active (false));
+                request_scroll (false);
             else
                 set_spacers (compact ? 16 : 32);
+        }
+
+        private void request_scroll (bool animate) {
+            _scroll_animate = animate;
+            _scroll_pending = true;
+            run_timeout_once (60, () => {
+                if (_scroll_pending) {
+                    _scroll_pending = false;
+                    scroll_to_active (_scroll_animate);
+                }
+            });
+        }
+
+        private void on_list_box_allocated () {
+            if (!_scroll_pending)
+                return;
+            _scroll_pending = false;
+            run_idle_once (() => scroll_to_active (_scroll_animate));
         }
 
         private bool set_spacers (int padding) {
@@ -295,10 +337,9 @@ namespace G4 {
 
             var adjustment = scrolled.vadjustment;
             var page = (int) adjustment.page_size;
-            var content = list_box.get_height ();
             if (page <= 0)
                 return;
-            if (content <= 0) {
+            if (list_box.get_height () <= 0) {
                 //  The rows have not been allocated yet; try once more next frame.
                 if (retry && !_scroll_retry) {
                     _scroll_retry = true;
@@ -315,16 +356,7 @@ namespace G4 {
                 _scroll_animation = null;
             }
 
-            if (content <= page) {
-                //  Everything fits: center the whole block, leave no dead gap below.
-                set_spacers (int.max (0, (page - content) / 2));
-                _applying_scroll = true;
-                adjustment.value = 0;
-                _applying_scroll = false;
-                return;
-            }
-
-            //  The list scrolls: keep the active line in the middle.
+            //  Keep the current line in the middle; only its neighbours are visible.
             if (set_spacers (page / 2)) {
                 //  Wait for the new spacers to be allocated before measuring.
                 if (retry)
@@ -332,8 +364,17 @@ namespace G4 {
                 return;
             }
 
+            var row = _rows[_active_index];
+            Gtk.Widget target_widget = row;
+            var box = row.child as Gtk.Box;
+            if (box != null) {
+                var main = ((!)box).get_first_child ();
+                if (main != null && ((!)main).has_css_class ("lyrics-main"))
+                    target_widget = (!)main;
+            }
+
             Graphene.Rect bounds;
-            if (!_rows[_active_index].compute_bounds (list_box, out bounds) || bounds.get_height () <= 0)
+            if (!target_widget.compute_bounds (list_box, out bounds) || bounds.get_height () <= 0)
                 return;
 
             var target = top_spacer.height_request + bounds.get_y () + bounds.get_height () / 2.0 - page / 2.0;
@@ -374,6 +415,9 @@ namespace G4 {
                 return;
             var index = row.get_index ();
             if (index < 0 || index >= (int) ((!)data).lines.length ())
+                return;
+            var distance = index - _active_index;
+            if (_active_index < 0 || distance < -1 || distance > 1)
                 return;
             seek_requested (((!)data).lines.nth_data ((uint) index).time_us);
         }

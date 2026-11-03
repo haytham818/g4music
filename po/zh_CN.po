@@ -495,6 +495,10 @@ msgstr "显示音乐文件(_F)"
 msgid "Single Loop"
 msgstr "单曲循环"
 
+#: src/ui/play-bar.vala:169
+msgid "Play in Order"
+msgstr "顺序播放"
+
 #: src/ui/play-bar.vala:82
 msgid "Play Previous"
 msgstr "播放上一首"

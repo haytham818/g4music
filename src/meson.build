@@ -43,6 +43,7 @@ sources = [
   'utils/playlist-file.vala',
   'utils/portal.vala',
   'utils/search.vala',
+  'utils/shuffle-order.vala',
   'utils/tag-cache.vala',
   'utils/thumbnailer.vala',
   'utils/tray-icon.vala',

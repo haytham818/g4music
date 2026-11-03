@@ -5,7 +5,7 @@ namespace G4 {
         private PeakBar _peak = new PeakBar ();
         private Gtk.Label _positive = new Gtk.Label ("0:00");
         private Gtk.Label _negative = new Gtk.Label ("0:00");
-        private Gtk.ToggleButton _repeat = new Gtk.ToggleButton ();
+        private Gtk.Button _mode = new Gtk.Button ();
         private Gtk.Button _prev = new Gtk.Button ();
         private Gtk.Button _play = new Gtk.Button ();
         private Gtk.Button _next = new Gtk.Button ();
@@ -59,22 +59,21 @@ namespace G4 {
             var buttons = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 16);
             buttons.halign = Gtk.Align.CENTER;
             buttons.margin_top = 16;
-            buttons.append (_repeat);
+            buttons.append (_mode);
             buttons.append (_prev);
             buttons.append (_play);
             buttons.append (_next);
             buttons.append (_volume);
             append (buttons);
 
-            _repeat.icon_name = "media-playlist-repeat-symbolic";
-            _repeat.valign = Gtk.Align.CENTER;
-            /* Translators: single loop the current music */
-            _repeat.tooltip_text = _("Single Loop");
-            _repeat.add_css_class ("flat");
-            _repeat.toggled.connect (() => {
-                _repeat.icon_name = _repeat.active ? "media-playlist-repeat-song-symbolic" : "media-playlist-repeat-symbolic";
-                app.single_loop = ! app.single_loop;
+            _mode.icon_name = "media-playlist-repeat-symbolic";
+            _mode.valign = Gtk.Align.CENTER;
+            _mode.add_css_class ("flat");
+            _mode.clicked.connect (() => {
+                app.play_mode = app.play_mode >= PlayMode.MAX ? PlayMode.ORDER : app.play_mode + 1;
             });
+            app.play_mode_changed.connect (on_play_mode_changed);
+            on_play_mode_changed (app.play_mode);
 
             _prev.valign = Gtk.Align.CENTER;
             _prev.action_name = ACTION_APP + ACTION_PREV;
@@ -152,6 +151,26 @@ namespace G4 {
         private void on_state_changed (Gst.State state) {
             var playing = state == Gst.State.PLAYING;
             _play.icon_name = playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic";
+        }
+
+        private void on_play_mode_changed (uint mode) {
+            switch (mode) {
+            case PlayMode.SINGLE:
+                /* Translators: single loop the current music */
+                _mode.tooltip_text = _("Single Loop");
+                _mode.icon_name = "media-playlist-repeat-song-symbolic";
+                break;
+            case PlayMode.SHUFFLE:
+                /* Translators: play the current list in random order */
+                _mode.tooltip_text = _("Shuffle");
+                _mode.icon_name = "media-playlist-shuffle-symbolic";
+                break;
+            default:
+                /* Translators: play the current list in order */
+                _mode.tooltip_text = _("Play in Order");
+                _mode.icon_name = "media-playlist-repeat-symbolic";
+                break;
+            }
         }
 
         private void setup_seek_bar (GstPlayer player) {

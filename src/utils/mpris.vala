@@ -77,14 +77,10 @@ namespace G4 {
 
         public bool shuffle {
             get {
-                return _app.sort_mode == SortMode.SHUFFLE;
+                return _app.play_mode == PlayMode.SHUFFLE;
             }
             set {
-                if (value && (_app.sort_mode != SortMode.SHUFFLE)) {
-                    _app.sort_mode = SortMode.SHUFFLE;
-                } else {
-                    _app.sort_mode = SortMode.TITLE;
-                }
+                _app.play_mode = value ? PlayMode.SHUFFLE : PlayMode.ORDER;
             }
         }
 

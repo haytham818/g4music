@@ -1,5 +1,12 @@
 namespace G4 {
 
+    namespace PlayMode {
+        public const uint ORDER = 0;
+        public const uint SINGLE = 1;
+        public const uint SHUFFLE = 2;
+        public const uint MAX = 2;
+    }
+
     public class Application : Adw.Application {
         private ActionHandles? _actions = null;
         private int _current_index = -1;
@@ -19,6 +26,10 @@ namespace G4 {
         private Settings _settings;
         private LyricsManager _lyrics;
         private uint _sort_mode = SortMode.TITLE;
+        private uint _play_mode = PlayMode.ORDER;
+        private ShuffleOrder _shuffle = new ShuffleOrder ();
+        private int _next_index = -1;
+        private int _requested_next_index = -1;
         private bool _store_external_changed = false;
         private Thumbnailer _thumbnailer = new Thumbnailer ();
         private bool _window_inited = false;
@@ -30,6 +41,7 @@ namespace G4 {
         public signal void music_cover_parsed (Music music, Gdk.Pixbuf? cover, string? cover_uri);
         public signal void music_library_changed (bool external);
         public signal void playlist_added (Playlist playlist);
+        public signal void play_mode_changed (uint mode);
         public signal void thumbnail_changed (Music music, Gdk.Paintable paintable);
 
         public Application () {
@@ -240,6 +252,7 @@ namespace G4 {
                     _current_list.items_changed.disconnect (on_music_list_changed);
                     _current_list = value;
                     _current_list.items_changed.connect (on_music_list_changed);
+                    _shuffle.reset ();
                     update_current_item ();
                 }
             }
@@ -354,7 +367,20 @@ namespace G4 {
             }
         }
 
-        public bool single_loop { get; set; }
+        public uint play_mode {
+            get {
+                return _play_mode;
+            }
+            set {
+                var mode = value > PlayMode.MAX ? PlayMode.MAX : value;
+                if (_play_mode != mode) {
+                    _play_mode = mode;
+                    _shuffle.reset ();
+                    update_next_item ();
+                    play_mode_changed (mode);
+                }
+            }
+        }
 
         public uint sort_mode {
             get {
@@ -464,8 +490,25 @@ namespace G4 {
         }
 
         public void play_next () {
-            current_item++;
+            if (_play_mode == PlayMode.SHUFFLE) {
+                advance_shuffle ();
+            } else {
+                current_item++;
+            }
             _player.play ();
+        }
+
+        private void advance_shuffle (int index = -1) {
+            var count = (int) _current_list.get_n_items ();
+            var next = index;
+            if (next < 0 || next >= count)
+                next = _next_index;
+            if (next < 0 || next >= count)
+                next = _shuffle.next (count, _current_index);
+            if (next >= 0 && next < count) {
+                _shuffle.remember (_current_index);
+                current_item = next;
+            }
         }
 
         public void play_pause() {
@@ -473,7 +516,13 @@ namespace G4 {
         }
 
         public void play_previous () {
-            current_item--;
+            if (_play_mode == PlayMode.SHUFFLE) {
+                var prev = _shuffle.previous ((int) _current_list.get_n_items ());
+                if (prev >= 0)
+                    current_item = prev;
+            } else {
+                current_item--;
+            }
             _player.play ();
         }
 
@@ -622,6 +671,7 @@ namespace G4 {
                     Source.remove (_pending_mic_handler);
                 _pending_mic_handler = run_idle_once (() => {
                     _pending_mic_handler = 0;
+                    _shuffle.reset ();
                     update_current_item ();
                 }, Priority.LOW);
             }
@@ -651,9 +701,15 @@ namespace G4 {
         }
 
         private void on_player_end () {
-            if (_single_loop) {
+            on_stream_end (-1);
+        }
+
+        private void on_stream_end (int next_index) {
+            if (_play_mode == PlayMode.SINGLE) {
                 _player.seek (0);
                 _player.play ();
+            } else if (_play_mode == PlayMode.SHUFFLE) {
+                advance_shuffle (next_index);
             } else {
                 current_item++;
             }
@@ -669,8 +725,10 @@ namespace G4 {
         private string? on_player_next_uri_request () {
             //  This is NOT called in main UI thread
             lock (_next_uri) {
-                if (!_single_loop)
+                if (_play_mode != PlayMode.SINGLE) {
                     _current_uri = _next_uri.str;
+                    _requested_next_index = _next_index;
+                }
                 //  next_uri_start will be received soon later
                 return _current_uri;
             }
@@ -678,7 +736,12 @@ namespace G4 {
 
         private void on_player_next_uri_start () {
             //  Received after next_uri_request
-            on_player_end ();
+            var index = -1;
+            lock (_next_uri) {
+                index = _requested_next_index;
+                _requested_next_index = -1;
+            }
+            on_stream_end (index);
         }
 
         private uint _inhibit_id = 0;
@@ -783,9 +846,16 @@ namespace G4 {
         }
 
         private void update_next_item () {
-            var next_music = (Music?) _current_list.get_item (_current_index + 1);
+            var count = (int) _current_list.get_n_items ();
+            var next_index = _play_mode == PlayMode.SHUFFLE
+                ? _shuffle.next (count, _current_index)
+                : _current_index + 1;
+            Music? next_music = null;
+            if (next_index >= 0 && next_index < count)
+                next_music = (Music?) _current_list.get_item (next_index);
             lock (_next_uri) {
                 _next_uri.assign (next_music?.uri ?? "");
+                _next_index = next_index;
             }
         }
     }

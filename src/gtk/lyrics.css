@@ -30,6 +30,20 @@
     font-weight: 600;
 }
 
+/*  The translation is a quiet second voice under the original line: smaller,
+    never bolder, and in the same colour, since the row opacity already fades
+    the neighbours. It only exists where a translation does. */
+.lyrics-trans {
+    font-size: 80%;
+    font-weight: 400;
+    color: @window_fg_color;
+    margin-top: 2px;
+}
+
+.lyrics-line-active .lyrics-trans {
+    font-size: 92%;
+}
+
 /*  The short accent rule under the current line; always present in the
     layout so switching lines never moves the rows. */
 .lyrics-marker {
@@ -53,6 +67,14 @@
 .lyrics-view-page .lyrics-line-active .lyrics-main {
     font-size: 140%;
     font-weight: 600;
+}
+
+.lyrics-view-page .lyrics-trans {
+    margin-top: 3px;
+}
+
+.lyrics-view-page .lyrics-line-active .lyrics-trans {
+    font-size: 96%;
 }
 
 .lyrics-view-page .lyrics-marker {

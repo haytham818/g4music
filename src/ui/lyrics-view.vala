@@ -219,8 +219,25 @@ namespace G4 {
             main.lines = 1;
             main.ellipsize = Pango.EllipsizeMode.END;
 
+            //  The translation only exists on rows that have one, so untranslated
+            //  lines keep exactly the height they had before.
+            var trans_text = line.trans?.strip () ?? "";
+            Gtk.Label? trans = null;
+            if (trans_text.length > 0) {
+                trans = new Gtk.Label (trans_text);
+                ((!)trans).add_css_class ("lyrics-trans");
+                ((!)trans).halign = Gtk.Align.FILL;
+                ((!)trans).xalign = 0.5f;
+                ((!)trans).justify = Gtk.Justification.CENTER;
+                ((!)trans).wrap = true;
+                ((!)trans).wrap_mode = Pango.WrapMode.WORD_CHAR;
+                ((!)trans).lines = 1;
+                ((!)trans).ellipsize = Pango.EllipsizeMode.END;
+            }
+
             //  The accent rule under the current line; it keeps its space in
-            //  every row (transparent) so the rows never change height.
+            //  every row (transparent) so the rows never change height. It stays
+            //  the last child, below the main line and its translation.
             var marker = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
             marker.add_css_class ("lyrics-marker");
             marker.halign = Gtk.Align.CENTER;
@@ -230,6 +247,8 @@ namespace G4 {
             box.halign = Gtk.Align.FILL;
             box.hexpand = true;
             box.append (main);
+            if (trans != null)
+                box.append ((!)trans);
             box.append (marker);
 
             var row = new Gtk.ListBoxRow ();
@@ -335,21 +354,30 @@ namespace G4 {
         }
 
         //  The active line wraps so a long line stays readable; every other
-        //  line stays on one row and ellipsizes.
+        //  line stays on one row and ellipsizes. The marker is the last child,
+        //  so the labels are found from the first child and its sibling.
         private void shape_line (Gtk.ListBoxRow row, bool active) {
             var box = row.child as Gtk.Box;
             if (box == null)
                 return;
             var main = ((!)(box)).get_first_child () as Gtk.Label;
-            if (main == null)
+            if (main == null || !((!)main).has_css_class ("lyrics-main"))
                 return;
-            if (active) {
-                ((!)main).lines = page ? 3 : 2;
-            } else {
-                ((!)main).lines = 1;
-            }
+            ((!)main).lines = active ? (page ? 3 : 2) : 1;
+
+            var trans = ((!)main).get_next_sibling () as Gtk.Label;
+            if (trans == null || !((!)trans).has_css_class ("lyrics-trans"))
+                return;
+            //  The playing page gives the active translation two lines; the
+            //  strips only have room for one. Three translated lines ride the
+            //  fade in a 168px strip, so there only the current line shows its
+            //  translation and the others keep the plain row height.
+            ((!)trans).lines = active && page ? 2 : 1;
+            ((!)trans).visible = page || active;
         }
 
+        //  The accent rule is the last child by construction, below the main
+        //  line and its optional translation.
         private void set_marker_visible (Gtk.ListBoxRow row, bool visible) {
             var box = row.child as Gtk.Box;
             if (box == null)

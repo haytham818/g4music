@@ -258,6 +258,11 @@ namespace G4 {
                 }
             }
 
+            //  A local sidecar wins over a cached online result: the file may
+            //  have been dropped next to the song after the online fetch.
+            if (!force && _local_lyric != null && is_first_source ("local"))
+                return _local_lyric;
+
             if (!force) {
                 var cached = _cache.get (music.uri);
                 if (cached != null)
@@ -317,6 +322,13 @@ namespace G4 {
             if (!_sources.contains (id))
                 return null;
             return _sources[id];
+        }
+
+        private bool is_first_source (string id) {
+            var ids = _settings.get_strv ("lyrics-sources");
+            if (ids.length == 0)
+                return id == "local";
+            return ids[0] == id;
         }
 
         private bool has_online_source () {

@@ -18,36 +18,37 @@
 }
 
 /*  Visibility is driven by the widget, not by CSS; these classes only carry
-    the emphasis, so the two can never disagree. */
-.lyrics-main {
+    the emphasis, so the two can never disagree. The two labels are chosen by
+    role, so a swapped translation takes the primary styles as well. */
+.lyrics-primary {
     font-size: 100%;
     font-weight: 500;
     color: @window_fg_color;
 }
 
-.lyrics-line-active .lyrics-main {
+.lyrics-line-active .lyrics-primary {
     font-size: 132%;
     font-weight: 600;
 }
 
 /*  The single-line strip gives the current line the bar to itself, so it can
     grow noticeably; the page class never carries this one. */
-.lyrics-view-single .lyrics-line-active .lyrics-main {
+.lyrics-view-single .lyrics-line-active .lyrics-primary {
     font-size: 190%;
 }
 
-/*  The translation is a quiet second voice under the original line: smaller,
+/*  The secondary line is a quiet second voice under the primary one: smaller,
     never bolder, and in the same colour, since the row opacity already fades
-    the neighbours. It only exists where a translation does. */
-.lyrics-trans {
-    font-size: 80%;
+    the neighbours. It only exists where the line has a second text. */
+.lyrics-secondary {
+    font-size: 88%;
     font-weight: 400;
     color: @window_fg_color;
     margin-top: 2px;
 }
 
-.lyrics-line-active .lyrics-trans {
-    font-size: 92%;
+.lyrics-line-active .lyrics-secondary {
+    font-size: 100%;
 }
 
 /*  The short accent rule under the current line; always present in the
@@ -65,29 +66,25 @@
     padding: 8px 16px;
 }
 
-.lyrics-view-page .lyrics-main {
+.lyrics-view-page .lyrics-primary {
     font-size: 106%;
     font-weight: 400;
 }
 
-.lyrics-view-page .lyrics-line-active .lyrics-main {
+.lyrics-view-page .lyrics-line-active .lyrics-primary {
     font-size: 140%;
     font-weight: 600;
 }
 
-.lyrics-view-page .lyrics-trans {
+.lyrics-view-page .lyrics-secondary {
     margin-top: 3px;
-}
-
-.lyrics-view-page .lyrics-line-active .lyrics-trans {
-    font-size: 96%;
 }
 
 .lyrics-view-page .lyrics-marker {
     margin-top: 7px;
 }
 
-.lyrics-plain .lyrics-main {
+.lyrics-plain .lyrics-primary {
     font-size: 100%;
     font-weight: 400;
 }

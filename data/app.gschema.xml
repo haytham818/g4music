@@ -110,6 +110,10 @@
       <default>false</default>
       <summary>Only show the current lyric line in the lyrics bar</summary>
     </key>
+    <key name="lyrics-translation-primary" type="b">
+      <default>false</default>
+      <summary>Show the translation as the main lyric line</summary>
+    </key>
     <key name="lyrics-offset-ms" type="i">
       <range min="-10000" max="10000"/>
       <default>0</default>

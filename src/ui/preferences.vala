@@ -44,6 +44,8 @@ namespace G4 {
         [GtkChild]
         unowned Gtk.Switch lyrics_single_btn;
         [GtkChild]
+        unowned Gtk.Switch lyrics_translation_btn;
+        [GtkChild]
         unowned Adw.SpinRow lyrics_offset_row;
 
         private GenericArray<Gst.ElementFactory> _audio_sinks = new GenericArray<Gst.ElementFactory> (8);
@@ -93,6 +95,7 @@ namespace G4 {
             settings.bind ("lyrics-enabled", lyrics_btn, "active", SettingsBindFlags.DEFAULT);
             settings.bind ("lyrics-prefer-synced", lyrics_synced_btn, "active", SettingsBindFlags.DEFAULT);
             settings.bind ("lyrics-single-line", lyrics_single_btn, "active", SettingsBindFlags.DEFAULT);
+            settings.bind ("lyrics-translation-primary", lyrics_translation_btn, "active", SettingsBindFlags.DEFAULT);
             settings.bind ("lyrics-offset-ms", lyrics_offset_row, "value", SettingsBindFlags.DEFAULT);
 
             settings.changed.connect ((key) => {

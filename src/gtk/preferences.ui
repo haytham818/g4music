@@ -221,6 +221,19 @@
               </object>
             </child>
             <child>
+              <object class="AdwActionRow">
+                <property name="icon-name">accessories-dictionary-symbolic</property>
+                <property name="title" translatable="yes">Show translation as the main line</property>
+                <property name="subtitle" translatable="yes">The translation is shown larger, the original beneath it.</property>
+                <property name="activatable_widget">lyrics_translation_btn</property>
+                <child>
+                  <object class="GtkSwitch" id="lyrics_translation_btn">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
               <object class="AdwSpinRow" id="lyrics_offset_row">
                 <property name="icon-name">preferences-system-time-symbolic</property>
                 <property name="title" translatable="yes">Timing offset</property>

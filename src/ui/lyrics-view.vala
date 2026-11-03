@@ -37,6 +37,29 @@ namespace G4 {
             }
         }
 
+        //  The user can swap the two voices: the translation then takes the
+        //  primary styles and the original line becomes the quiet one beneath.
+        public bool translation_primary {
+            get { return _translation_primary; }
+            set {
+                if (_translation_primary == value)
+                    return;
+                _translation_primary = value;
+                var manager = _manager;
+                if (manager == null)
+                    return;
+                var lyric = ((!)manager).lyric;
+                if (lyric == null)
+                    return;
+                //  The roles live in the labels themselves, so the rows are
+                //  built again and the current line is brought back to the
+                //  centre of the view.
+                rebuild ((!)lyric);
+                update_active (((!)manager).current_index, false);
+                request_scroll (false);
+            }
+        }
+
         //  A short view (the strips under the list) shows the current line and
         //  its neighbours; a tall one (the playing page) shows a wider context.
         private const int PAGE_MIN_HEIGHT = 300;
@@ -46,6 +69,7 @@ namespace G4 {
         private GenericArray<Gtk.ListBoxRow> _rows = new GenericArray<Gtk.ListBoxRow> ();
         private bool _synced = false;
         private bool _single_line = false;
+        private bool _translation_primary = false;
         private int _active_index = -1;
         private int _radius = 1;
         private bool _mode_ready = false;
@@ -226,35 +250,33 @@ namespace G4 {
         }
 
         private Gtk.ListBoxRow create_line_row (LyricLine line) {
-            var main = new Gtk.Label (line.text);
-            main.add_css_class ("lyrics-main");
-            main.halign = Gtk.Align.FILL;
-            main.xalign = 0.5f;
-            main.justify = Gtk.Justification.CENTER;
-            main.wrap = true;
-            main.wrap_mode = Pango.WrapMode.WORD_CHAR;
-            main.lines = 1;
-            main.ellipsize = Pango.EllipsizeMode.END;
-
-            //  The translation only exists on rows that have one, so untranslated
-            //  lines keep exactly the height they had before.
+            var text = line.text.strip ();
             var trans_text = line.trans?.strip () ?? "";
-            Gtk.Label? trans = null;
-            if (trans_text.length > 0) {
-                trans = new Gtk.Label (trans_text);
-                ((!)trans).add_css_class ("lyrics-trans");
-                ((!)trans).halign = Gtk.Align.FILL;
-                ((!)trans).xalign = 0.5f;
-                ((!)trans).justify = Gtk.Justification.CENTER;
-                ((!)trans).wrap = true;
-                ((!)trans).wrap_mode = Pango.WrapMode.WORD_CHAR;
-                ((!)trans).lines = 1;
-                ((!)trans).ellipsize = Pango.EllipsizeMode.END;
+            //  The two labels are chosen by role, not by content: one is the
+            //  primary line and the other the quiet one beneath it. A line
+            //  without a translation keeps its original text primary, and a
+            //  translation without an original never leaves an empty primary.
+            var primary_text = text;
+            var secondary_text = trans_text;
+            if (_translation_primary && trans_text.length > 0) {
+                primary_text = trans_text;
+                secondary_text = text;
+            } else if (text.length == 0) {
+                primary_text = trans_text;
+                secondary_text = "";
             }
+
+            var primary = create_line_label (primary_text, "lyrics-primary");
+
+            //  The secondary label only exists on rows that have one, so the
+            //  others keep exactly the height they had before.
+            Gtk.Label? secondary = null;
+            if (secondary_text.length > 0)
+                secondary = create_line_label (secondary_text, "lyrics-secondary");
 
             //  The accent rule under the current line; it keeps its space in
             //  every row (transparent) so the rows never change height. It stays
-            //  the last child, below the main line and its translation.
+            //  the last child, below the primary line and its secondary.
             var marker = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
             marker.add_css_class ("lyrics-marker");
             marker.halign = Gtk.Align.CENTER;
@@ -263,9 +285,9 @@ namespace G4 {
             var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
             box.halign = Gtk.Align.FILL;
             box.hexpand = true;
-            box.append (main);
-            if (trans != null)
-                box.append ((!)trans);
+            box.append (primary);
+            if (secondary != null)
+                box.append ((!)secondary);
             box.append (marker);
 
             var row = new Gtk.ListBoxRow ();
@@ -277,9 +299,22 @@ namespace G4 {
             return row;
         }
 
+        private static Gtk.Label create_line_label (string text, string css_class) {
+            var label = new Gtk.Label (text);
+            label.add_css_class (css_class);
+            label.halign = Gtk.Align.FILL;
+            label.xalign = 0.5f;
+            label.justify = Gtk.Justification.CENTER;
+            label.wrap = true;
+            label.wrap_mode = Pango.WrapMode.WORD_CHAR;
+            label.lines = 1;
+            label.ellipsize = Pango.EllipsizeMode.END;
+            return label;
+        }
+
         private Gtk.ListBoxRow create_plain_row (string text) {
             var label = new Gtk.Label (text);
-            label.add_css_class ("lyrics-main");
+            label.add_css_class ("lyrics-primary");
             label.halign = Gtk.Align.FILL;
             label.xalign = 0.5f;
             label.justify = Gtk.Justification.CENTER;
@@ -389,32 +424,33 @@ namespace G4 {
 
         //  The active line wraps so a long line stays readable; every other
         //  line stays on one row and ellipsizes. The marker is the last child,
-        //  so the labels are found from the first child and its sibling.
+        //  so the primary label is the first child and the secondary its
+        //  sibling.
         private void shape_line (Gtk.ListBoxRow row, bool active) {
             var box = row.child as Gtk.Box;
             if (box == null)
                 return;
-            var main = ((!)(box)).get_first_child () as Gtk.Label;
-            if (main == null || !((!)main).has_css_class ("lyrics-main"))
+            var primary = ((!)(box)).get_first_child () as Gtk.Label;
+            if (primary == null || !((!)primary).has_css_class ("lyrics-primary"))
                 return;
             //  The single-line strip has the bar to itself, so the current
             //  line may use three rows; the normal strip keeps two.
             var single = _single_line && !page;
-            ((!)main).lines = active ? (page || single ? 3 : 2) : 1;
+            ((!)primary).lines = active ? (page || single ? 3 : 2) : 1;
 
-            var trans = ((!)main).get_next_sibling () as Gtk.Label;
-            if (trans == null || !((!)trans).has_css_class ("lyrics-trans"))
+            var secondary = ((!)primary).get_next_sibling () as Gtk.Label;
+            if (secondary == null || !((!)secondary).has_css_class ("lyrics-secondary"))
                 return;
-            //  The playing page gives the active translation two lines; the
+            //  The playing page gives the active secondary two lines; the
             //  strips only have room for one. Three translated lines ride the
             //  fade in a 168px strip, so there only the current line shows its
-            //  translation and the others keep the plain row height.
-            ((!)trans).lines = active && page ? 2 : 1;
-            ((!)trans).visible = page || active;
+            //  secondary and the others keep the plain row height.
+            ((!)secondary).lines = active && page ? 2 : 1;
+            ((!)secondary).visible = page || active;
         }
 
-        //  The accent rule is the last child by construction, below the main
-        //  line and its optional translation.
+        //  The accent rule is the last child by construction, below the
+        //  primary line and its optional secondary.
         private void set_marker_visible (Gtk.ListBoxRow row, bool visible) {
             var box = row.child as Gtk.Box;
             if (box == null)
@@ -537,7 +573,7 @@ namespace G4 {
 
             //  Centre the text block, not the row: the accent rule hangs
             //  below it and should not pull the line upwards. The single-line
-            //  strip shows the translation and rule too, so there its whole
+            //  strip shows the secondary line and rule too, so there its whole
             //  block is centred and the rule cannot fall into the bottom fade.
             Gtk.Widget target_widget = _rows[anchor];
             var box = _rows[anchor].child as Gtk.Box;
@@ -545,9 +581,9 @@ namespace G4 {
                 if (_single_line && !this.page) {
                     target_widget = (!)box;
                 } else {
-                    var main = ((!)(box)).get_first_child ();
-                    if (main != null && ((!)(main)).has_css_class ("lyrics-main"))
-                        target_widget = (!)main;
+                    var primary = ((!)(box)).get_first_child ();
+                    if (primary != null && ((!)(primary)).has_css_class ("lyrics-primary"))
+                        target_widget = (!)primary;
                 }
             }
 

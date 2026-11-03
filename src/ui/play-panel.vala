@@ -92,6 +92,7 @@ namespace G4 {
             var settings = app.settings;
             settings.bind ("rotate-cover", this, "rotate-cover", SettingsBindFlags.DEFAULT);
             settings.bind ("show-peak", this, "show-peak", SettingsBindFlags.DEFAULT);
+            settings.bind ("lyrics-translation-primary", lyrics_view, "translation-primary", SettingsBindFlags.DEFAULT);
             settings.changed["lyrics-enabled"].connect (on_lyrics_enabled_changed);
         }
 

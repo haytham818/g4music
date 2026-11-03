@@ -113,6 +113,10 @@ namespace G4 {
             //  its three-line context.
             app.settings.bind ("lyrics-single-line", _lyrics_view_wide, "single-line", SettingsBindFlags.DEFAULT);
             app.settings.bind ("lyrics-single-line", _lyrics_view_narrow, "single-line", SettingsBindFlags.DEFAULT);
+            //  The role swap applies to every surface: the strips bind it here,
+            //  the playing page binds it in its own panel.
+            app.settings.bind ("lyrics-translation-primary", _lyrics_view_wide, "translation-primary", SettingsBindFlags.DEFAULT);
+            app.settings.bind ("lyrics-translation-primary", _lyrics_view_narrow, "translation-primary", SettingsBindFlags.DEFAULT);
             _lyrics_view_wide.seek_requested.connect ((position) => _app.player.seek ((Gst.ClockTime) (position * 1000)));
             _lyrics_view_narrow.seek_requested.connect ((position) => _app.player.seek ((Gst.ClockTime) (position * 1000)));
 

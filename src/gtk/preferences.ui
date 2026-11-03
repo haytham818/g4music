@@ -166,6 +166,64 @@
             </child>
           </object>
         </child>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">Lyrics</property>
+            <child>
+              <object class="AdwActionRow">
+                <property name="icon-name">text-x-generic-symbolic</property>
+                <property name="title" translatable="yes">Show lyrics</property>
+                <property name="activatable_widget">lyrics_btn</property>
+                <child>
+                  <object class="GtkSwitch" id="lyrics_btn">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwExpanderRow">
+                <property name="icon-name">view-list-symbolic</property>
+                <property name="title" translatable="yes">Lyrics Sources</property>
+                <property name="subtitle" translatable="yes">Tried in this order.</property>
+                <child>
+                  <object class="GtkListBox" id="lyrics_sources_list">
+                    <property name="selection-mode">none</property>
+                    <property name="margin-top">4</property>
+                    <property name="margin-bottom">4</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow">
+                <property name="icon-name">media-playback-start-symbolic</property>
+                <property name="title" translatable="yes">Prefer synchronized lyrics</property>
+                <property name="activatable_widget">lyrics_synced_btn</property>
+                <child>
+                  <object class="GtkSwitch" id="lyrics_synced_btn">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="lyrics_offset_row">
+                <property name="icon-name">preferences-system-time-symbolic</property>
+                <property name="title" translatable="yes">Timing offset</property>
+                <property name="subtitle" translatable="yes">Adjust in milliseconds if lyrics run ahead or behind. Positive values show lyrics later.</property>
+                <property name="digits">0</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">-10000</property>
+                    <property name="upper">10000</property>
+                    <property name="step-increment">100</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
       </object>
     </child>
   </template>

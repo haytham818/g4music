@@ -35,11 +35,21 @@ namespace G4 {
         unowned Adw.ExpanderRow peak_row;
         [GtkChild]
         unowned Gtk.Entry peak_entry;
+        [GtkChild]
+        unowned Gtk.Switch lyrics_btn;
+        [GtkChild]
+        unowned Gtk.ListBox lyrics_sources_list;
+        [GtkChild]
+        unowned Gtk.Switch lyrics_synced_btn;
+        [GtkChild]
+        unowned Adw.SpinRow lyrics_offset_row;
 
         private GenericArray<Gst.ElementFactory> _audio_sinks = new GenericArray<Gst.ElementFactory> (8);
+        private Settings _settings;
 
         public PreferencesWindow (Application app) {
             var settings = app.settings;
+            _settings = settings;
 
             blur_row.model = new Gtk.StringList ({_("Never"), _("Always"), _("Art Only")});
             settings.bind ("blur-mode", blur_row, "selected", SettingsBindFlags.DEFAULT);
@@ -77,6 +87,84 @@ namespace G4 {
                 sink_names[i] = get_audio_sink_name (_audio_sinks[i]);
             audiosink_row.model = new Gtk.StringList (sink_names);
             this.bind_property ("audio_sink", audiosink_row, "selected", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
+
+            settings.bind ("lyrics-enabled", lyrics_btn, "active", SettingsBindFlags.DEFAULT);
+            settings.bind ("lyrics-prefer-synced", lyrics_synced_btn, "active", SettingsBindFlags.DEFAULT);
+            settings.bind ("lyrics-offset-ms", lyrics_offset_row, "value", SettingsBindFlags.DEFAULT);
+
+            settings.changed.connect ((key) => {
+                if (key == "lyrics-sources")
+                    rebuild_lyrics_sources ();
+            });
+            rebuild_lyrics_sources ();
+        }
+
+        private void rebuild_lyrics_sources () {
+            while (true) {
+                var child = lyrics_sources_list.get_first_child ();
+                if (child == null)
+                    break;
+                lyrics_sources_list.remove ((!)child);
+            }
+
+            var order = _settings.get_strv ("lyrics-sources");
+            for (var i = 0; i < order.length; i++)
+                lyrics_sources_list.append (create_lyrics_source_row (order[i], i, order.length));
+        }
+
+        private Gtk.ListBoxRow create_lyrics_source_row (string source, int index, int count) {
+            var box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
+            box.margin_top = 4;
+            box.margin_bottom = 4;
+
+            var label = new Gtk.Label (get_lyrics_source_name (source));
+            label.xalign = 0;
+            label.hexpand = true;
+            box.append (label);
+
+            var up_btn = create_lyrics_source_button ("go-up-symbolic", _("Move up"));
+            up_btn.sensitive = index > 0;
+            up_btn.clicked.connect (() => swap_lyrics_sources (index, index - 1));
+            box.append (up_btn);
+
+            var down_btn = create_lyrics_source_button ("go-down-symbolic", _("Move down"));
+            down_btn.sensitive = index < count - 1;
+            down_btn.clicked.connect (() => swap_lyrics_sources (index, index + 1));
+            box.append (down_btn);
+
+            var row = new Gtk.ListBoxRow ();
+            row.activatable = false;
+            row.child = box;
+            return row;
+        }
+
+        private static Gtk.Button create_lyrics_source_button (string icon_name, string tooltip) {
+            var button = new Gtk.Button.from_icon_name (icon_name);
+            button.add_css_class ("flat");
+            button.tooltip_text = tooltip;
+            button.valign = Gtk.Align.CENTER;
+            return button;
+        }
+
+        private void swap_lyrics_sources (int from, int to) {
+            var order = _settings.get_strv ("lyrics-sources");
+            if (from < 0 || from >= order.length || to < 0 || to >= order.length)
+                return;
+            var source = order[from];
+            order[from] = order[to];
+            order[to] = source;
+            _settings.set_strv ("lyrics-sources", order);
+        }
+
+        private static string get_lyrics_source_name (string source) {
+            switch (source) {
+                case "local":
+                    return _("Local files and tags");
+                case "lrclib":
+                    return _("LRCLIB");
+                default:
+                    return source;
+            }
         }
 
         public uint audio_sink {

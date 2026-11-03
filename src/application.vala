@@ -22,6 +22,8 @@ namespace G4 {
         private bool _store_external_changed = false;
         private Thumbnailer _thumbnailer = new Thumbnailer ();
         private bool _window_inited = false;
+        private Window? _window = null;
+        private TrayIcon? _tray = null;
 
         public signal void index_changed (int index, uint size);
         public signal void music_changed (Music? music);
@@ -80,13 +82,26 @@ namespace G4 {
             settings.bind ("volume", _player, "volume", SettingsBindFlags.DEFAULT);
 
             _lyrics = new LyricsManager (this);
+
+            _tray = new TrayIcon (application_id, name, application_id);
+            var tray = (!) _tray;
+            tray.show_window.connect (show_main_window);
+            tray.play_pause.connect (play_pause);
+            tray.previous.connect (play_previous);
+            tray.next.connect (play_next);
+            tray.toggle_window.connect (toggle_main_window);
+            tray.quit_requested.connect (() => quit ());
+            tray.set_playing (_player.playing);
+            tray.set_song (_current_music?.title, _current_music?.get_artist_and_title ());
+
+            music_changed.connect (on_tray_music_changed);
         }
 
         public override void activate () {
             base.activate ();
 
-            var window = Window.get_default ();
-            (window ?? new Window (this))?.present ();
+            var window = ensure_main_window ();
+            window.present ();
 
             if (!_window_inited) {
                 open ({}, "");
@@ -94,9 +109,9 @@ namespace G4 {
         }
 
         public override void open (File[] files, string hint) {
-            var window = Window.get_default ();
+            var window = ensure_main_window ();
             var initial = !_window_inited;
-            (window ?? new Window (this))?.present ();
+            window.present ();
             _window_inited = true;
 
             if (initial && _current_music == null) {
@@ -135,10 +150,46 @@ namespace G4 {
             });
         }
 
+        private Window ensure_main_window () {
+            var window = _window ?? Window.get_default () ?? new Window (this);
+            if (_window != window) {
+                _window = window;
+                window.notify["visible"].connect (on_window_visible_changed);
+                _tray?.set_window_visible (window.visible);
+            }
+            return window;
+        }
+
+        private void show_main_window () {
+            ensure_main_window ().present ();
+        }
+
+        private void toggle_main_window () {
+            var window = ensure_main_window ();
+            if (window.visible)
+                window.visible = false;
+            else
+                window.present ();
+        }
+
+        private void on_window_visible_changed () {
+            var window = _window;
+            if (window != null)
+                _tray?.set_window_visible (((!) window).visible);
+        }
+
+        private void on_tray_music_changed (Music? music) {
+            _tray?.set_song (music?.title, music?.get_artist_and_title ());
+        }
+
         public override void shutdown () {
             _actions = null;
             _loader.save_tag_cache ();
             delete_cover_tmp_file_async.begin ((obj, res) => delete_cover_tmp_file_async.end (res));
+
+            _tray?.destroy ();
+            _tray = null;
+            _window = null;
 
             if (_mpris_id != 0) {
                 Bus.unown_name (_mpris_id);
@@ -294,6 +345,12 @@ namespace G4 {
         public LyricsManager lyrics {
             get {
                 return _lyrics;
+            }
+        }
+
+        public Window? main_window {
+            get {
+                return _window;
             }
         }
 
@@ -627,6 +684,7 @@ namespace G4 {
         private uint _inhibit_id = 0;
 
         private void on_player_state_changed (Gst.State state) {
+            _tray?.set_playing (state == Gst.State.PLAYING);
             if (state == Gst.State.PLAYING && _inhibit_id == 0) {
                 _inhibit_id = this.inhibit (Window.get_default (), Gtk.ApplicationInhibitFlags.SUSPEND, _("Keep playing"));
             } else if (state != Gst.State.PLAYING && _inhibit_id != 0) {

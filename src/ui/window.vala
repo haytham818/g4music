@@ -317,7 +317,9 @@ namespace G4 {
         }
 
         public static Window? get_default () {
-            return (GLib.Application.get_default () as Application)?.active_window as Window;
+            var app = GLib.Application.get_default () as Application;
+            var window = app?.main_window;
+            return window ?? (app?.active_window as Window);
         }
     }
 

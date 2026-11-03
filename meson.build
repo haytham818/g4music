@@ -61,6 +61,12 @@ dependencies = [
   posix_dep,
 ]
 
+icu_dep = dependency('icu-i18n', required: false)
+icu_uc_dep = dependency('icu-uc', required: false)
+if icu_dep.found() and icu_uc_dep.found()
+  add_project_arguments('-DHAVE_ICU', language: 'c')
+endif
+
 subdir('data')
 subdir('po')
 subdir('src')

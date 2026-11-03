@@ -117,7 +117,7 @@ namespace G4 {
         }
 
         public Album? find_by_partial_artist (string artist) {
-            return _albums.find ((name, album) => artist.match_string (album.artist, true)) as Album;
+            return _albums.find ((name, album) => Search.match (artist, album.artist)) as Album;
         }
 
         public new Album? @get (string name) {

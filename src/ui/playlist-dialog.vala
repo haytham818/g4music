@@ -116,7 +116,7 @@ namespace G4 {
 
         private bool on_search_match (Object obj) {
             unowned var playlist = (Playlist) obj;
-            return _search_text.match_string (playlist.title, true);
+            return Search.match (_search_text, playlist.title);
         }
 
         private void on_search_text_changed () {

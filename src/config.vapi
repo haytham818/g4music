@@ -11,3 +11,9 @@ namespace GLib {
     [CCode (cname = "g_strndup")]
     public string strndup (char* str, size_t n);
 }
+
+[CCode (cheader_filename = "pinyin.h")]
+namespace Pinyin {
+    [CCode (cname = "g4_pinyin_convert")]
+    public static string? convert (string text);
+}

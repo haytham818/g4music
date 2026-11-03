@@ -673,18 +673,18 @@ namespace G4 {
             unowned var text = _search_text;
             switch (_search_mode) {
                 case SearchMode.ALBUM:
-                    return text.match_string (music.album, true);
+                    return Search.match (text, music.album);
                 case SearchMode.ARTIST:
-                    return text.match_string (music.artist, true)
-                        || text.match_string (music.album_artist, true)
+                    return Search.match (text, music.artist)
+                        || Search.match (text, music.album_artist)
                         || ((music as Artist)?.find_by_partial_artist (text) != null);
                 case SearchMode.TITLE:
-                    return text.match_string (music.title, true);
+                    return Search.match (text, music.title);
                 default:
-                    return text.match_string (music.album, true)
-                        || text.match_string (music.album_artist, true)
-                        || text.match_string (music.artist, true)
-                        || text.match_string (music.title, true);
+                    return Search.match (text, music.album)
+                        || Search.match (text, music.album_artist)
+                        || Search.match (text, music.artist)
+                        || Search.match (text, music.title);
             }
         }
 

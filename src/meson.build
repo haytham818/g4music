@@ -42,6 +42,7 @@ sources = [
   'utils/music-loader.vala',
   'utils/playlist-file.vala',
   'utils/portal.vala',
+  'utils/search.vala',
   'utils/tag-cache.vala',
   'utils/thumbnailer.vala',
   'utils/tray-icon.vala',
@@ -63,12 +64,22 @@ sources += gnome.compile_resources(res_name,
 )
 
 add_project_arguments('-I' + meson.current_source_dir () + '/gst/', language: 'c')
+add_project_arguments('-I' + meson.current_source_dir () + '/utils/', language: 'c')
+
+# The pinyin helper is C only: linking ICU through a static library keeps the
+# optional pkg-config dependency away from valac, which would look for a .vapi.
+pinyin_deps = [dependency('glib-2.0')]
+if icu_dep.found() and icu_uc_dep.found()
+  pinyin_deps += [icu_dep, icu_uc_dep]
+endif
+pinyin_lib = static_library('pinyin', 'utils/pinyin.c', dependencies: pinyin_deps)
 
 executable(c_name, sources,
   vala_args: [
     # meson.current_source_dir () + '/config.vapi',
     meson.current_source_dir () + '/gst/gst-ext.vapi',
   ],
+  link_with: pinyin_lib,
   dependencies: dependencies,
   install: true,
 )

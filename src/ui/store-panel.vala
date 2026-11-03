@@ -109,6 +109,10 @@ namespace G4 {
 
             _lyrics_view_wide.bind (app.lyrics);
             _lyrics_view_narrow.bind (app.lyrics);
+            //  Only the strips follow this preference; the playing page keeps
+            //  its three-line context.
+            app.settings.bind ("lyrics-single-line", _lyrics_view_wide, "single-line", SettingsBindFlags.DEFAULT);
+            app.settings.bind ("lyrics-single-line", _lyrics_view_narrow, "single-line", SettingsBindFlags.DEFAULT);
             _lyrics_view_wide.seek_requested.connect ((position) => _app.player.seek ((Gst.ClockTime) (position * 1000)));
             _lyrics_view_narrow.seek_requested.connect ((position) => _app.player.seek ((Gst.ClockTime) (position * 1000)));
 

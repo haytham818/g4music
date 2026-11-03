@@ -30,6 +30,12 @@
     font-weight: 600;
 }
 
+/*  The single-line strip gives the current line the bar to itself, so it can
+    grow noticeably; the page class never carries this one. */
+.lyrics-view-single .lyrics-line-active .lyrics-main {
+    font-size: 190%;
+}
+
 /*  The translation is a quiet second voice under the original line: smaller,
     never bolder, and in the same colour, since the row opacity already fades
     the neighbours. It only exists where a translation does. */

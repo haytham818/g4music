@@ -106,6 +106,10 @@
       <default>true</default>
       <summary>Prefer synchronized lyrics</summary>
     </key>
+    <key name="lyrics-single-line" type="b">
+      <default>false</default>
+      <summary>Only show the current lyric line in the lyrics bar</summary>
+    </key>
     <key name="lyrics-offset-ms" type="i">
       <range min="-10000" max="10000"/>
       <default>0</default>

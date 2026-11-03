@@ -21,6 +21,22 @@ namespace G4 {
         //  True when the view is tall enough for the full page layout.
         public bool page { get; private set; }
 
+        //  A short view can give the current line the whole bar instead of
+        //  showing its neighbours. The tall playing page always keeps its
+        //  context, so this only takes effect on the strips.
+        public bool single_line {
+            get { return _single_line; }
+            set {
+                if (_single_line == value)
+                    return;
+                _single_line = value;
+                update_single_line_class ();
+                update_visibility ();
+                if (_synced)
+                    request_scroll (false);
+            }
+        }
+
         //  A short view (the strips under the list) shows the current line and
         //  its neighbours; a tall one (the playing page) shows a wider context.
         private const int PAGE_MIN_HEIGHT = 300;
@@ -29,6 +45,7 @@ namespace G4 {
         private LyricsManager? _manager = null;
         private GenericArray<Gtk.ListBoxRow> _rows = new GenericArray<Gtk.ListBoxRow> ();
         private bool _synced = false;
+        private bool _single_line = false;
         private int _active_index = -1;
         private int _radius = 1;
         private bool _mode_ready = false;
@@ -295,9 +312,19 @@ namespace G4 {
                 add_css_class ("lyrics-view-page");
             else
                 remove_css_class ("lyrics-view-page");
+            update_single_line_class ();
             update_visibility ();
             if (_synced)
                 request_scroll (false);
+        }
+
+        //  The strips take the class only; the playing page never does, even
+        //  if the property is set on it.
+        private void update_single_line_class () {
+            if (_single_line && !page)
+                add_css_class ("lyrics-view-single");
+            else
+                remove_css_class ("lyrics-view-single");
         }
 
         private void update_visibility () {
@@ -307,6 +334,11 @@ namespace G4 {
             //  Rewrapping a line changes the content height, which can clamp
             //  the adjustment; that is not the reader scrolling.
             _scroll_locked_until = int64.max (_scroll_locked_until, get_monotonic_time () + 400000);
+
+            //  In single-line mode only the current row shows; browsing (a
+            //  manual scroll) still brings every line back so it can be read
+            //  and seeked to.
+            var single = _single_line && !page && !_browsing;
 
             //  Before the first timestamp the first line is the one being
             //  centred, but it is not highlighted as playing.
@@ -318,6 +350,8 @@ namespace G4 {
                 if (anchor >= 0) {
                     if (_browsing)
                         opacity = BROWSE_OPACITY;
+                    else if (single)
+                        opacity = distance == 0 ? 1.0 : 0.0;
                     else if (distance <= _radius)
                         opacity = opacity_for_distance (distance);
                 }
@@ -363,7 +397,10 @@ namespace G4 {
             var main = ((!)(box)).get_first_child () as Gtk.Label;
             if (main == null || !((!)main).has_css_class ("lyrics-main"))
                 return;
-            ((!)main).lines = active ? (page ? 3 : 2) : 1;
+            //  The single-line strip has the bar to itself, so the current
+            //  line may use three rows; the normal strip keeps two.
+            var single = _single_line && !page;
+            ((!)main).lines = active ? (page || single ? 3 : 2) : 1;
 
             var trans = ((!)main).get_next_sibling () as Gtk.Label;
             if (trans == null || !((!)trans).has_css_class ("lyrics-trans"))
@@ -499,13 +536,19 @@ namespace G4 {
             }
 
             //  Centre the text block, not the row: the accent rule hangs
-            //  below it and should not pull the line upwards.
+            //  below it and should not pull the line upwards. The single-line
+            //  strip shows the translation and rule too, so there its whole
+            //  block is centred and the rule cannot fall into the bottom fade.
             Gtk.Widget target_widget = _rows[anchor];
             var box = _rows[anchor].child as Gtk.Box;
             if (box != null) {
-                var main = ((!)(box)).get_first_child ();
-                if (main != null && ((!)(main)).has_css_class ("lyrics-main"))
-                    target_widget = (!)main;
+                if (_single_line && !this.page) {
+                    target_widget = (!)box;
+                } else {
+                    var main = ((!)(box)).get_first_child ();
+                    if (main != null && ((!)(main)).has_css_class ("lyrics-main"))
+                        target_widget = (!)main;
+                }
             }
 
             Graphene.Rect bounds;

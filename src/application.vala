@@ -17,6 +17,7 @@ namespace G4 {
         private StringBuilder _next_uri = new StringBuilder ();
         private GstPlayer _player = new GstPlayer ();
         private Settings _settings;
+        private LyricsManager _lyrics;
         private uint _sort_mode = SortMode.TITLE;
         private bool _store_external_changed = false;
         private Thumbnailer _thumbnailer = new Thumbnailer ();
@@ -77,6 +78,8 @@ namespace G4 {
             settings.bind ("replay-gain", _player, "replay-gain", SettingsBindFlags.DEFAULT);
             settings.bind ("audio-sink", _player, "audio-sink", SettingsBindFlags.DEFAULT);
             settings.bind ("volume", _player, "volume", SettingsBindFlags.DEFAULT);
+
+            _lyrics = new LyricsManager (this);
         }
 
         public override void activate () {
@@ -285,6 +288,12 @@ namespace G4 {
         public Settings settings {
             get {
                 return _settings;
+            }
+        }
+
+        public LyricsManager lyrics {
+            get {
+                return _lyrics;
             }
         }
 

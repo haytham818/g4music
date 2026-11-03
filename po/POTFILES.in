@@ -18,4 +18,7 @@ src/ui/store-panel.vala
 src/ui/taglist-dialog.vala
 src/ui/volume-button.vala
 src/ui/window.vala
+src/utils/lyric.vala
+src/utils/lyrics-manager.vala
+src/utils/lyrics-source.vala
 src/utils/music.vala

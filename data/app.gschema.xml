@@ -94,6 +94,23 @@
     <key name="recent-playlist" type="s">
       <default>''</default>
     </key>
+    <key name="lyrics-enabled" type="b">
+      <default>false</default>
+      <summary>Show lyrics</summary>
+    </key>
+    <key name="lyrics-sources" type="as">
+      <default>['local', 'lrclib']</default>
+      <summary>Lyrics search order</summary>
+    </key>
+    <key name="lyrics-prefer-synced" type="b">
+      <default>true</default>
+      <summary>Prefer synchronized lyrics</summary>
+    </key>
+    <key name="lyrics-offset-ms" type="i">
+      <range min="-10000" max="10000"/>
+      <default>0</default>
+      <summary>Lyrics timing offset in milliseconds</summary>
+    </key>
     <key name="volume" type="d">
       <default>1</default>
     </key>

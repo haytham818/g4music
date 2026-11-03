@@ -232,7 +232,7 @@ namespace G4 {
 
         private async void load_chain_async (Music music, bool force, uint generation, Cancellable cancellable) {
             var lyric = yield find_lyric_async (music, force, generation, cancellable);
-            if (generation != _generation || cancellable.is_cancelled ())
+            if (generation != _generation || cancellable.is_cancelled () || music.uri != _uri)
                 return;
 
             set_loading (false);

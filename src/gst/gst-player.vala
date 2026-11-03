@@ -37,6 +37,7 @@ namespace G4 {
         private Gst.State _state = Gst.State.NULL;
         private bool _seeking = false;
         private Gst.TagList? _tag_list = null;
+        private string? _tag_uri = null;
         private uint _tag_handle = 0;
         private bool _tag_parsed = false;
         private uint _timer_handle = 0;
@@ -124,6 +125,10 @@ namespace G4 {
             }
             set {
                 _current_uri = value;
+                //  The tags belong to the stream that is being replaced; never
+                //  let them describe the new one while it opens.
+                _tag_list = null;
+                _tag_parsed = false;
                 if (_pipeline != null) {
                     ((!)_pipeline).uri = value;
                     if (AtomicInt.compare_and_exchange (ref _audio_sink_requested, 1, 0))
@@ -205,7 +210,8 @@ namespace G4 {
 
         public Gst.TagList? tag_list {
             get {
-                return _tag_list;
+                //  Tags are only valid for the stream that produced them.
+                return _tag_uri == _current_uri ? _tag_list : null;
             }
         }
 
@@ -232,7 +238,7 @@ namespace G4 {
             _tag_handle = run_timeout_once (delay, () => {
                 _tag_handle = 0;
                 _tag_parsed = true;
-                tag_parsed (_current_uri, _tag_list);
+                tag_parsed (_tag_uri, _tag_list);
             });
         }
 
@@ -325,6 +331,7 @@ namespace G4 {
             _last_error_code = 0;
             _peak_calculator.clear ();
             _tag_list = null;
+            _tag_uri = _current_uri;
             _tag_parsed = false;
             if (AtomicInt.compare_and_exchange (ref _next_uri_requested, 1, 0)) {
                 next_uri_start ();

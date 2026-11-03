@@ -27,10 +27,13 @@ namespace G4 {
             _settings = app.settings;
             _player = app.player;
 
-            //  Extension point: sources are looked up by id, so "netease" / "qq"
-            //  can be added here once implemented.
             _sources["local"] = new LocalLyricsSource ();
             _sources["lrclib"] = new LrclibLyricsSource ();
+            _sources["netease"] = new NeteaseLyricsSource ();
+            _sources["qq"] = new QqLyricsSource ();
+            _sources["kugou"] = new KugouLyricsSource ();
+
+            migrate_lyrics_sources ();
 
             app.music_changed.connect (on_music_changed);
             //  The full chain starts on the first duration_changed for the song:
@@ -58,6 +61,42 @@ namespace G4 {
             get {
                 return _current_index;
             }
+        }
+
+        private static string[] default_source_order () {
+            string[] ids = { "local", "lrclib", "netease", "qq", "kugou" };
+            return ids;
+        }
+
+        //  Older releases stored ['local', 'lrclib']. Append newly added known ids
+        //  without reordering what the user already chose.
+        private void migrate_lyrics_sources () {
+            var ids = _settings.get_strv ("lyrics-sources");
+            var merged = new GenericArray<string> (ids.length + 5);
+            foreach (var id in ids)
+                merged.add (id);
+
+            var changed = false;
+            foreach (var id in default_source_order ()) {
+                var found = false;
+                for (var i = 0; i < merged.length; i++) {
+                    if (merged.get (i) == id) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    merged.add (id);
+                    changed = true;
+                }
+            }
+            if (!changed)
+                return;
+
+            var updated = new string[merged.length];
+            for (var i = 0; i < merged.length; i++)
+                updated[i] = merged.get (i);
+            _settings.set_strv ("lyrics-sources", updated);
         }
 
         public bool loading {
@@ -271,7 +310,7 @@ namespace G4 {
 
             var ids = _settings.get_strv ("lyrics-sources");
             if (ids.length == 0)
-                ids = new string[] { "local", "lrclib" };
+                ids = default_source_order ();
             var negative = !force && _cache.is_negative (music.uri);
             var online_started = false;
 
@@ -327,7 +366,7 @@ namespace G4 {
         private bool is_first_source (string id) {
             var ids = _settings.get_strv ("lyrics-sources");
             if (ids.length == 0)
-                return id == "local";
+                ids = default_source_order ();
             return ids[0] == id;
         }
 

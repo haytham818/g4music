@@ -35,6 +35,7 @@ sources = [
   'utils/lyrics-cache.vala',
   'utils/lyrics-manager.vala',
   'utils/lyrics-source.vala',
+  'utils/lyrics-source-cn.vala',
   'utils/mpris.vala',
   'utils/music.vala',
   'utils/music-library.vala',

@@ -162,6 +162,12 @@ namespace G4 {
                     return _("Local files and tags");
                 case "lrclib":
                     return _("LRCLIB");
+                case "netease":
+                    return _("NetEase Cloud Music");
+                case "qq":
+                    return _("QQ Music");
+                case "kugou":
+                    return _("Kugou Music");
                 default:
                     return source;
             }

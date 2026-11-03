@@ -99,7 +99,7 @@
       <summary>Show lyrics</summary>
     </key>
     <key name="lyrics-sources" type="as">
-      <default>['local', 'lrclib']</default>
+      <default>['local', 'lrclib', 'netease', 'qq', 'kugou']</default>
       <summary>Lyrics search order</summary>
     </key>
     <key name="lyrics-prefer-synced" type="b">

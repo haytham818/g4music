@@ -49,6 +49,11 @@ namespace G4 {
         private Gtk.StackSwitcher _switcher_btm = new Gtk.StackSwitcher ();
 
         private Application _app;
+        private Leaflet _leaflet;
+        private LyricsView _lyrics_view_wide = new LyricsView (false);
+        private LyricsView _lyrics_view_narrow = new LyricsView (true);
+        private Gtk.Revealer _lyrics_revealer_wide;
+        private Gtk.Revealer _lyrics_revealer_narrow;
         private MusicList _album_list;
         private MusicList _artist_list;
         private MusicList _current_list;
@@ -65,6 +70,7 @@ namespace G4 {
 
         public StorePanel (Application app, Window win, Leaflet leaflet) {
             _app = app;
+            _leaflet = leaflet;
             _library = app.loader.library;
             margin_bottom = 6;
 
@@ -101,6 +107,20 @@ namespace G4 {
             stack_view.transition_type = Gtk.StackTransitionType.SLIDE_LEFT_RIGHT;
             stack_view.bind_property ("visible-child", this, "visible-child");
 
+            _lyrics_view_wide.bind (app.lyrics);
+            _lyrics_view_narrow.bind (app.lyrics);
+            _lyrics_view_wide.seek_requested.connect ((position) => _app.player.seek ((Gst.ClockTime) (position * 1000)));
+            _lyrics_view_narrow.seek_requested.connect ((position) => _app.player.seek ((Gst.ClockTime) (position * 1000)));
+
+            _lyrics_revealer_wide = create_lyrics_revealer (_lyrics_view_wide, 148);
+            append (_lyrics_revealer_wide);
+            _lyrics_revealer_narrow = create_lyrics_revealer (_lyrics_view_narrow, 120);
+            append (_lyrics_revealer_narrow);
+            leaflet.notify["folded"].connect (update_lyrics_views);
+            app.settings.changed["lyrics-enabled"].connect (update_lyrics_views);
+            app.lyrics.lyrics_changed.connect (on_lyrics_changed);
+            app.lyrics.notify["loading"].connect (on_lyrics_loading_changed);
+
             var mini_revealer = new Gtk.Revealer ();
             mini_revealer.child = _mini_bar;
             mini_revealer.transition_type = Gtk.RevealerTransitionType.SLIDE_UP;
@@ -136,6 +156,7 @@ namespace G4 {
             settings.bind ("sort-mode", this, "sort-mode", SettingsBindFlags.DEFAULT);
             _library_uri = settings.get_string ("library-uri");
             initialize_library_page ();
+            update_lyrics_views ();
         }
 
         public MusicList current_list {
@@ -258,6 +279,34 @@ namespace G4 {
         public bool toggle_search () {
             search_btn.active = ! search_btn.active;
             return search_btn.active;
+        }
+
+        private Gtk.Revealer create_lyrics_revealer (LyricsView view, int height) {
+            view.height_request = height;
+            view.hexpand = true;
+            view.margin_start = 12;
+            view.margin_end = 12;
+            var revealer = new Gtk.Revealer ();
+            revealer.child = view;
+            revealer.transition_type = Gtk.RevealerTransitionType.SLIDE_UP;
+            revealer.transition_duration = 200;
+            return revealer;
+        }
+
+        private void update_lyrics_views () {
+            var enabled = _app.settings.get_boolean ("lyrics-enabled");
+            var show = enabled && (_app.lyrics.lyric != null || _app.lyrics.loading);
+            var folded = _leaflet.folded;
+            _lyrics_revealer_wide.set_reveal_child (show && !folded);
+            _lyrics_revealer_narrow.set_reveal_child (show && folded);
+        }
+
+        private void on_lyrics_changed (Music? music, Lyric? lyric) {
+            update_lyrics_views ();
+        }
+
+        private void on_lyrics_loading_changed (Object obj, ParamSpec pspec) {
+            update_lyrics_views ();
         }
 
         private void bind_music_list_properties (MusicList list, bool editable = false) {

@@ -43,7 +43,21 @@
         <child>
           <object class="GtkImage" id="music_cover">
             <property name="pixel_size">256</property>
-            <property name="vexpand">true</property>
+            <property name="valign">center</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkRevealer" id="lyrics_revealer">
+            <property name="transition-type">slide-down</property>
+            <property name="transition-duration">250</property>
+            <child>
+              <object class="G4LyricsView" id="lyrics_view">
+                <property name="hexpand">true</property>
+                <property name="vexpand">true</property>
+                <property name="margin-start">24</property>
+                <property name="margin-end">24</property>
+              </object>
+            </child>
           </object>
         </child>
         <child>

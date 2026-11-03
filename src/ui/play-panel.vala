@@ -13,6 +13,10 @@ namespace G4 {
         [GtkChild]
         private unowned Gtk.Image music_cover;
         [GtkChild]
+        private unowned Gtk.Revealer lyrics_revealer;
+        [GtkChild]
+        private unowned LyricsView lyrics_view;
+        [GtkChild]
         private unowned StableLabel music_album;
         [GtkChild]
         private unowned StableLabel music_artist;
@@ -24,6 +28,7 @@ namespace G4 {
         private PlayBar _play_bar = new PlayBar ();
 
         private Application _app;
+        private Leaflet _leaflet;
         private double _degrees_per_second = 360 / 20; // 20s per lap
         private CrossFadePaintable _crossfade_paintable = new CrossFadePaintable ();
         private MatrixPaintable _matrix_paintable = new MatrixPaintable ();
@@ -31,17 +36,27 @@ namespace G4 {
         private bool _rotate_cover = true;
         private bool _show_peak = true;
         private bool _size_allocated = false;
+        private int _last_height = 0;
 
         public signal void cover_changed (Music? music, CrossFadePaintable cover);
 
         public PlayPanel (Application app, Window win, Leaflet leaflet) {
             _app = app;
+            _leaflet = leaflet;
 
             _play_bar.halign = Gtk.Align.FILL;
             _play_bar.position_seeked.connect (on_position_seeked);
             music_box.append (_play_bar);
 
+            lyrics_view.bind (app.lyrics);
+            lyrics_view.seek_requested.connect (on_lyrics_seek_requested);
+            //  Keep the cover at its pixel size while lyrics are shown, and let
+            //  it fill the extra space again when the lyrics area is hidden.
+            lyrics_revealer.bind_property ("reveal-child", music_cover, "vexpand",
+                BindingFlags.INVERT_BOOLEAN | BindingFlags.SYNC_CREATE);
+
             leaflet.bind_property ("folded", back_btn, "visible", BindingFlags.SYNC_CREATE);
+            leaflet.notify["folded"].connect (on_folded_changed);
 
             action_btn.set_create_popup_func (() => action_btn.menu_model = create_music_action_menu ());
 
@@ -77,6 +92,7 @@ namespace G4 {
             var settings = app.settings;
             settings.bind ("rotate-cover", this, "rotate-cover", SettingsBindFlags.DEFAULT);
             settings.bind ("show-peak", this, "show-peak", SettingsBindFlags.DEFAULT);
+            settings.changed["lyrics-enabled"].connect (on_lyrics_enabled_changed);
         }
 
         public bool rotate_cover {
@@ -108,6 +124,9 @@ namespace G4 {
         }
 
         public void size_to_change (int width, int height) {
+            _last_height = height;
+            update_lyrics_area ();
+
             var max_size = int.max (width * 3 / 4, music_cover.pixel_size);
             var margin_horz = (width - max_size) / 2;
             var margin_cover = int.max (margin_horz, 32);
@@ -121,6 +140,31 @@ namespace G4 {
             _play_bar.margin_top = spacing;
             _play_bar.margin_bottom = spacing * 2;
             _play_bar.on_size_changed (width - margin_bar * 2, spacing);
+        }
+
+        private void update_lyrics_area () {
+            var enabled = _app.settings.get_boolean ("lyrics-enabled");
+            //  The full page is only shown in the folded playing page; in wide
+            //  mode lyrics live in the strip under the list.
+            var reveal = _leaflet.folded && enabled && _last_height >= 560;
+            //  Give the lyrics a few readable lines on shorter windows by
+            //  letting the cover shrink a little; keep its full size otherwise.
+            music_cover.pixel_size = reveal ? (_last_height - 440).clamp (144, 256) : 256;
+            lyrics_revealer.vexpand = reveal;
+            lyrics_revealer.set_reveal_child (reveal);
+        }
+
+        private void on_lyrics_enabled_changed (string key) {
+            update_lyrics_area ();
+        }
+
+        private void on_folded_changed () {
+            update_lyrics_area ();
+        }
+
+        private void on_lyrics_seek_requested (int64 position_us) {
+            _app.player.seek ((Gst.ClockTime) (position_us * 1000));
+            on_position_seeked (position_us / 1e6);
         }
 
         private void create_drag_source () {

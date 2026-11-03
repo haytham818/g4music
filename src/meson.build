@@ -10,6 +10,7 @@ sources = [
   'gst/tag-parser.vala',
   'ui/dialogs.vala',
   'ui/leaflet.vala',
+  'ui/lyrics-view.vala',
   'ui/mini-bar.vala',
   'ui/music-list.vala',
   'ui/music-widgets.vala',

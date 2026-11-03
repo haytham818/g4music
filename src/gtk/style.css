@@ -26,3 +26,79 @@ tabbar revealer box {
     box-shadow: none;
     background-color: transparent;
 }
+
+/* Lyrics */
+
+.lyrics-view {
+    background: none;
+}
+
+.lyrics-list {
+    background: none;
+}
+
+.lyrics-list row {
+    background: none;
+    background-color: transparent;
+    padding: 7px 10px;
+    transition: opacity 160ms ease-in-out;
+}
+
+.lyrics-list row:hover {
+    background: none;
+    background-color: transparent;
+    opacity: 1;
+}
+
+.lyrics-line {
+    opacity: 0.55;
+}
+
+.lyrics-line-active {
+    opacity: 1;
+}
+
+.lyrics-main {
+    font-size: 100%;
+}
+
+.lyrics-line-active .lyrics-main {
+    font-size: 112%;
+    font-weight: 550;
+}
+
+.lyrics-trans {
+    font-size: 85%;
+    opacity: 0.75;
+}
+
+.lyrics-plain {
+    opacity: 0.8;
+}
+
+.lyrics-plain .lyrics-main {
+    font-size: 96%;
+}
+
+.lyrics-view-compact .lyrics-list row {
+    padding: 10px 8px;
+}
+
+.lyrics-view-compact scrollbar {
+    opacity: 0;
+    min-width: 0;
+    min-height: 0;
+}
+
+.lyrics-view-compact .lyrics-line-active .lyrics-main {
+    font-size: 104%;
+    font-weight: 550;
+}
+
+.lyrics-view-compact .lyrics-trans {
+    font-size: 90%;
+}
+
+.lyrics-status {
+    font-size: 108%;
+}

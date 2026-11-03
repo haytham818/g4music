@@ -40,7 +40,7 @@ tabbar revealer box {
 .lyrics-list row {
     background: none;
     background-color: transparent;
-    padding: 7px 10px;
+    padding: 6px 12px;
 }
 
 .lyrics-list row:hover {
@@ -48,53 +48,51 @@ tabbar revealer box {
     background-color: transparent;
 }
 
-.lyrics-line {
-    opacity: 0;
-}
-
-.lyrics-line-near {
-    opacity: 0.5;
-}
-
-.lyrics-line-active {
-    opacity: 1;
-}
-
-.lyrics-list .lyrics-line-active {
-    padding: 4px 10px;
-}
-
+/*  Visibility is driven by the widget, not by CSS; these classes only carry
+    the emphasis, so the two can never disagree. */
 .lyrics-main {
     font-size: 100%;
+    font-weight: 500;
+    color: @window_fg_color;
 }
 
 .lyrics-line-active .lyrics-main {
-    font-size: 190%;
-    font-weight: 550;
+    font-size: 132%;
+    font-weight: 600;
 }
 
-.lyrics-line-near .lyrics-main {
-    font-size: 130%;
+/*  The short accent rule under the current line; always present in the
+    layout so switching lines never moves the rows. */
+.lyrics-marker {
+    min-width: 22px;
+    min-height: 2px;
+    margin-top: 5px;
+    border-radius: 1px;
+    background-color: @accent_color;
 }
 
-.lyrics-trans {
-    font-size: 112%;
+/*  The playing page trades the strip's compactness for more context. */
+.lyrics-view-page .lyrics-list row {
+    padding: 8px 16px;
 }
 
-.lyrics-plain {
-    opacity: 0.8;
+.lyrics-view-page .lyrics-main {
+    font-size: 106%;
+    font-weight: 400;
+}
+
+.lyrics-view-page .lyrics-line-active .lyrics-main {
+    font-size: 140%;
+    font-weight: 600;
+}
+
+.lyrics-view-page .lyrics-marker {
+    margin-top: 7px;
 }
 
 .lyrics-plain .lyrics-main {
-    font-size: 96%;
-}
-
-.lyrics-view-compact .lyrics-list row {
-    padding: 8px 8px;
-}
-
-.lyrics-view-compact .lyrics-list .lyrics-line-active {
-    padding: 6px 8px;
+    font-size: 100%;
+    font-weight: 400;
 }
 
 .lyrics-view scrollbar {
@@ -103,7 +101,6 @@ tabbar revealer box {
     min-height: 0;
 }
 
-
 .lyrics-status {
-    font-size: 108%;
+    font-size: 100%;
 }

@@ -17,28 +17,32 @@ namespace G4 {
         [GtkChild]
         private unowned Gtk.Label status_label;
 
-        public bool compact { get; construct; }
         public signal void seek_requested (int64 position_us);
+        //  True when the view is tall enough for the full page layout.
+        public bool page { get; private set; }
+
+        //  A short view (the strips under the list) shows the current line and
+        //  its neighbours; a tall one (the playing page) shows a wider context.
+        private const int PAGE_MIN_HEIGHT = 300;
+        private const double BROWSE_OPACITY = 0.75;
 
         private LyricsManager? _manager = null;
         private GenericArray<Gtk.ListBoxRow> _rows = new GenericArray<Gtk.ListBoxRow> ();
         private bool _synced = false;
         private int _active_index = -1;
+        private int _radius = 1;
+        private bool _mode_ready = false;
+        private bool _browsing = false;
         private Adw.TimedAnimation? _scroll_animation = null;
         private int64 _scroll_paused_until = 0;
+        private int64 _scroll_locked_until = 0;
         private bool _applying_scroll = false;
         private bool _scroll_retry = false;
         private bool _scroll_pending = false;
         private bool _scroll_animate = false;
 
-        public LyricsView (bool compact) {
-            Object (compact: compact);
-        }
-
         construct {
             add_css_class ("lyrics-view");
-            if (compact)
-                add_css_class ("lyrics-view-compact");
             scrolled.vadjustment.value_changed.connect (on_scroll_changed);
             scrolled.vadjustment.notify["page-size"].connect (on_page_size_changed);
             list_box.notify["height"].connect (() => on_list_box_allocated ());
@@ -66,8 +70,10 @@ namespace G4 {
 #if GTK_4_10
             var width = get_width ();
             var height = get_height ();
-            var fade = compact ? 14.0 : 22.0;
-            if (width > 0 && height > 0 && height > fade * 2) {
+            //  The fade follows the view height so it never swallows a line.
+            var fade = height * 0.08;
+            fade = fade.clamp (10.0, 26.0);
+            if (width > 0 && height > fade * 3) {
                 var rect = Graphene.Rect ();
                 rect.init (0, 0, width, height);
                 var start = Graphene.Point ();
@@ -138,13 +144,14 @@ namespace G4 {
 
             scrolled.visible = _rows.length > 0;
             if (!_synced) {
-                set_spacers (compact ? 16 : 32);
+                set_spacers (28);
                 if (_rows.length > 0) {
                     _applying_scroll = true;
                     scrolled.vadjustment.value = 0;
                     _applying_scroll = false;
                 }
             }
+            update_visibility ();
             update_status ();
         }
 
@@ -161,6 +168,7 @@ namespace G4 {
             }
             _rows = new GenericArray<Gtk.ListBoxRow> ();
             _active_index = -1;
+            _browsing = false;
         }
 
         private void update_status () {
@@ -183,44 +191,35 @@ namespace G4 {
         }
 
         private Gtk.ListBoxRow create_line_row (LyricLine line) {
-            var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 1);
-            box.halign = Gtk.Align.FILL;
-            box.hexpand = true;
-
             var main = new Gtk.Label (line.text);
             main.add_css_class ("lyrics-main");
             main.halign = Gtk.Align.FILL;
             main.xalign = 0.5f;
             main.justify = Gtk.Justification.CENTER;
-            if (compact) {
-                main.lines = 1;
-                main.ellipsize = Pango.EllipsizeMode.END;
-                main.tooltip_text = line.text;
-            } else {
-                main.wrap = true;
-                main.wrap_mode = Pango.WrapMode.WORD_CHAR;
-            }
-            box.append (main);
+            main.wrap = true;
+            main.wrap_mode = Pango.WrapMode.WORD_CHAR;
+            main.lines = 1;
+            main.ellipsize = Pango.EllipsizeMode.END;
 
-            var trans = line.trans;
-            if (!compact && trans != null && ((!)trans).strip ().length > 0) {
-                var label = new Gtk.Label (((!)trans).strip ());
-                label.add_css_class ("lyrics-trans");
-                label.add_css_class ("dim-label");
-                label.halign = Gtk.Align.FILL;
-                label.xalign = 0.5f;
-                label.justify = Gtk.Justification.CENTER;
-                label.lines = 1;
-                label.ellipsize = Pango.EllipsizeMode.END;
-                label.tooltip_text = ((!)trans).strip ();
-                label.visible = false;
-                box.append (label);
-            }
+            //  The accent rule under the current line; it keeps its space in
+            //  every row (transparent) so the rows never change height.
+            var marker = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+            marker.add_css_class ("lyrics-marker");
+            marker.halign = Gtk.Align.CENTER;
+            marker.opacity = 0;
+
+            var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            box.halign = Gtk.Align.FILL;
+            box.hexpand = true;
+            box.append (main);
+            box.append (marker);
 
             var row = new Gtk.ListBoxRow ();
             row.activatable = true;
+            row.can_focus = false;
             row.child = box;
             row.add_css_class ("lyrics-line");
+            row.set_cursor_from_name ("pointer");
             return row;
         }
 
@@ -241,23 +240,111 @@ namespace G4 {
             row.selectable = false;
             row.child = box;
             row.add_css_class ("lyrics-plain");
+            row.opacity = 0.88;
             return row;
         }
 
-        private void set_translation_visible (Gtk.ListBoxRow row, bool visible) {
-            if (compact)
+        private void update_mode (int height) {
+            if (height <= 0)
                 return;
+            var is_page = height >= PAGE_MIN_HEIGHT;
+            var radius = is_page ? (height >= 430 ? 4 : height >= 340 ? 3 : 2) : 1;
+            if (_mode_ready && is_page == page && radius == _radius)
+                return;
+            _mode_ready = true;
+            page = is_page;
+            _radius = radius;
+            if (is_page)
+                add_css_class ("lyrics-view-page");
+            else
+                remove_css_class ("lyrics-view-page");
+            update_visibility ();
+            if (_synced)
+                request_scroll (false);
+        }
+
+        private void update_visibility () {
+            if (!_synced)
+                return;
+
+            //  Rewrapping a line changes the content height, which can clamp
+            //  the adjustment; that is not the reader scrolling.
+            _scroll_locked_until = int64.max (_scroll_locked_until, get_monotonic_time () + 400000);
+
+            //  Before the first timestamp the first line is the one being
+            //  centred, but it is not highlighted as playing.
+            var anchor = _rows.length > 0 ? int.max (_active_index, 0) : -1;
+            for (var i = 0; i < _rows.length; i++) {
+                var row = _rows[i];
+                var distance = anchor >= 0 ? int.max (anchor - i, i - anchor) : 0;
+                var opacity = 0.0;
+                if (anchor >= 0) {
+                    if (_browsing)
+                        opacity = BROWSE_OPACITY;
+                    else if (distance <= _radius)
+                        opacity = opacity_for_distance (distance);
+                }
+                row.opacity = opacity;
+                row.activatable = opacity > 0;
+
+                var active = i == _active_index;
+                if (active)
+                    row.add_css_class ("lyrics-line-active");
+                else
+                    row.remove_css_class ("lyrics-line-active");
+                shape_line (row, active);
+                set_marker_visible (row, active);
+            }
+        }
+
+        //  How much a line gives way to the current one, by distance from it;
+        //  `_radius` limits how many steps a view uses.
+        private static double opacity_for_distance (int distance) {
+            switch (distance) {
+            case 0:
+                return 1.0;
+            case 1:
+                return 0.55;
+            case 2:
+                return 0.35;
+            case 3:
+                return 0.2;
+            case 4:
+                return 0.1;
+            default:
+                return 0.0;
+            }
+        }
+
+        //  The active line wraps so a long line stays readable; every other
+        //  line stays on one row and ellipsizes.
+        private void shape_line (Gtk.ListBoxRow row, bool active) {
             var box = row.child as Gtk.Box;
             if (box == null)
                 return;
-            var child = ((!)box).get_last_child ();
-            if (child != null && ((!)child).has_css_class ("lyrics-trans"))
-                ((!)child).visible = visible;
+            var main = ((!)(box)).get_first_child () as Gtk.Label;
+            if (main == null)
+                return;
+            if (active) {
+                ((!)main).lines = page ? 3 : 2;
+            } else {
+                ((!)main).lines = 1;
+            }
+        }
+
+        private void set_marker_visible (Gtk.ListBoxRow row, bool visible) {
+            var box = row.child as Gtk.Box;
+            if (box == null)
+                return;
+            var marker = ((!)(box)).get_last_child ();
+            if (marker != null && ((!)marker).has_css_class ("lyrics-marker"))
+                ((!)marker).opacity = visible ? 1.0 : 0.0;
         }
 
         private void update_active (int index, bool animate) {
             if (!_synced || _rows.length == 0) {
                 _active_index = -1;
+                update_visibility ();
                 return;
             }
             if (index >= _rows.length)
@@ -266,39 +353,31 @@ namespace G4 {
                 index = -1;
 
             _active_index = index;
-            for (var i = 0; i < _rows.length; i++) {
-                var row = _rows[i];
-                row.remove_css_class ("lyrics-line-active");
-                row.remove_css_class ("lyrics-line-near");
-
-                var readable = index >= 0 && i >= index - 1 && i <= index + 1;
-                row.opacity = readable ? 1.0 : 0.0;
-                row.activatable = readable;
-                row.can_focus = readable;
-                if (index >= 0) {
-                    if (i == index)
-                        row.add_css_class ("lyrics-line-active");
-                    else if (i == index - 1 || i == index + 1)
-                        row.add_css_class ("lyrics-line-near");
-                }
-                set_translation_visible (row, index >= 0 && i == index);
-            }
+            update_visibility ();
 
             if (animate && index >= 0)
                 request_scroll (true);
         }
 
         private void on_scroll_changed () {
-            if (_applying_scroll)
+            if (_applying_scroll || get_monotonic_time () < _scroll_locked_until)
                 return;
             _scroll_paused_until = get_monotonic_time () + 3 * 1000000;
+            //  While the reader browses, every line is legible again.
+            if (!_browsing) {
+                _browsing = true;
+                update_visibility ();
+            }
         }
 
         private void on_page_size_changed () {
+            //  The view uses a layout manager, so GTK does not call
+            //  size_allocate; the viewport height is the allocation we need.
+            update_mode ((int) scrolled.vadjustment.page_size);
             if (_synced)
                 request_scroll (false);
             else
-                set_spacers (compact ? 16 : 32);
+                set_spacers (28);
         }
 
         private void request_scroll (bool animate) {
@@ -326,14 +405,22 @@ namespace G4 {
             top_spacer.height_request = padding;
             bottom_spacer.height_request = padding;
             _applying_scroll = false;
+            _scroll_locked_until = get_monotonic_time () + 500000;
             return true;
         }
 
         private void scroll_to_active (bool animate, bool retry = true) {
-            if (!_synced || _active_index < 0 || _active_index >= _rows.length)
+            if (!_synced || _rows.length == 0)
+                return;
+            var anchor = int.max (_active_index, 0);
+            if (anchor >= _rows.length)
                 return;
             if (animate && get_monotonic_time () < _scroll_paused_until)
                 return;
+            if (_browsing) {
+                _browsing = false;
+                update_visibility ();
+            }
 
             var adjustment = scrolled.vadjustment;
             var page = (int) adjustment.page_size;
@@ -356,7 +443,8 @@ namespace G4 {
                 _scroll_animation = null;
             }
 
-            //  Keep the current line in the middle; only its neighbours are visible.
+            //  Keep the current block in the middle; the spacers let the first
+            //  and last lines reach the centre as well.
             if (set_spacers (page / 2)) {
                 //  Wait for the new spacers to be allocated before measuring.
                 if (retry)
@@ -364,12 +452,13 @@ namespace G4 {
                 return;
             }
 
-            var row = _rows[_active_index];
-            Gtk.Widget target_widget = row;
-            var box = row.child as Gtk.Box;
+            //  Centre the text block, not the row: the accent rule hangs
+            //  below it and should not pull the line upwards.
+            Gtk.Widget target_widget = _rows[anchor];
+            var box = _rows[anchor].child as Gtk.Box;
             if (box != null) {
-                var main = ((!)box).get_first_child ();
-                if (main != null && ((!)main).has_css_class ("lyrics-main"))
+                var main = ((!)(box)).get_first_child ();
+                if (main != null && ((!)(main)).has_css_class ("lyrics-main"))
                     target_widget = (!)main;
             }
 
@@ -385,9 +474,11 @@ namespace G4 {
                 _applying_scroll = true;
                 adjustment.value = target;
                 _applying_scroll = false;
+                _scroll_locked_until = get_monotonic_time () + 500000;
                 return;
             }
 
+            _scroll_locked_until = get_monotonic_time () + 600000;
             var animation = new Adw.TimedAnimation (scrolled, current, target, 300,
                 new Adw.CallbackAnimationTarget ((value) => {
                     _applying_scroll = true;
@@ -415,9 +506,6 @@ namespace G4 {
                 return;
             var index = row.get_index ();
             if (index < 0 || index >= (int) ((!)data).lines.length ())
-                return;
-            var distance = index - _active_index;
-            if (_active_index < 0 || distance < -1 || distance > 1)
                 return;
             seek_requested (((!)data).lines.nth_data ((uint) index).time_us);
         }

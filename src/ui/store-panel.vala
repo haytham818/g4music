@@ -50,8 +50,8 @@ namespace G4 {
 
         private Application _app;
         private Leaflet _leaflet;
-        private LyricsView _lyrics_view_wide = new LyricsView (false);
-        private LyricsView _lyrics_view_narrow = new LyricsView (true);
+        private LyricsView _lyrics_view_wide = new LyricsView ();
+        private LyricsView _lyrics_view_narrow = new LyricsView ();
         private Gtk.Revealer _lyrics_revealer_wide;
         private Gtk.Revealer _lyrics_revealer_narrow;
         private MusicList _album_list;

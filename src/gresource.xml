@@ -2,6 +2,7 @@
 <gresources>
   <gresource prefix="/com/github/neithern/g4music">
     <file alias="style.css">gtk/style.css</file>
+    <file alias="lyrics.css">gtk/lyrics.css</file>
     <file>gtk/help-overlay.ui</file>
     <file>gtk/lyrics-view.ui</file>
     <file>gtk/play-panel.ui</file>

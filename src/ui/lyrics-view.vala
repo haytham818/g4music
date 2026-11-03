@@ -40,13 +40,31 @@ namespace G4 {
         private bool _scroll_retry = false;
         private bool _scroll_pending = false;
         private bool _scroll_animate = false;
+        private static bool _style_loaded = false;
 
         construct {
+            load_style ();
             add_css_class ("lyrics-view");
             scrolled.vadjustment.value_changed.connect (on_scroll_changed);
             scrolled.vadjustment.notify["page-size"].connect (on_page_size_changed);
             list_box.notify["height"].connect (() => on_list_box_allocated ());
             list_box.row_activated.connect (on_row_activated);
+        }
+
+        //  The lyrics sit on the artwork, so they are themed separately from
+        //  the rest of the window: the user's gtk.css is applied at USER
+        //  priority and would paint a background under the lines.
+        private static void load_style () {
+            if (_style_loaded)
+                return;
+            var display = Gdk.Display.get_default ();
+            if (display == null)
+                return;
+            _style_loaded = true;
+            var provider = new Gtk.CssProvider ();
+            provider.load_from_resource ("/com/github/neithern/g4music/lyrics.css");
+            Gtk.StyleContext.add_provider_for_display ((!)display, provider,
+                (uint) (Gtk.STYLE_PROVIDER_PRIORITY_USER + 1));
         }
 
         public void bind (LyricsManager manager) {

@@ -1,0 +1,75 @@
+/*  Lyrics are drawn over the blurred artwork, so their rules are applied with
+    a priority above the user's gtk.css: themes that paint `list` (many
+    light-on-dark themes do) would otherwise leave a slab behind the lines. */
+
+.lyrics-view,
+.lyrics-view scrolledwindow,
+.lyrics-view list,
+.lyrics-list,
+.lyrics-list row,
+.lyrics-list row:hover {
+    background: none;
+    background-color: transparent;
+    border: none;
+}
+
+.lyrics-list row {
+    padding: 6px 12px;
+}
+
+/*  Visibility is driven by the widget, not by CSS; these classes only carry
+    the emphasis, so the two can never disagree. */
+.lyrics-main {
+    font-size: 100%;
+    font-weight: 500;
+    color: @window_fg_color;
+}
+
+.lyrics-line-active .lyrics-main {
+    font-size: 132%;
+    font-weight: 600;
+}
+
+/*  The short accent rule under the current line; always present in the
+    layout so switching lines never moves the rows. */
+.lyrics-marker {
+    min-width: 22px;
+    min-height: 2px;
+    margin-top: 5px;
+    border-radius: 1px;
+    background-color: @accent_color;
+}
+
+/*  The playing page trades the strip's compactness for more context. */
+.lyrics-view-page .lyrics-list row {
+    padding: 8px 16px;
+}
+
+.lyrics-view-page .lyrics-main {
+    font-size: 106%;
+    font-weight: 400;
+}
+
+.lyrics-view-page .lyrics-line-active .lyrics-main {
+    font-size: 140%;
+    font-weight: 600;
+}
+
+.lyrics-view-page .lyrics-marker {
+    margin-top: 7px;
+}
+
+.lyrics-plain .lyrics-main {
+    font-size: 100%;
+    font-weight: 400;
+}
+
+.lyrics-view scrollbar {
+    opacity: 0;
+    min-width: 0;
+    min-height: 0;
+}
+
+.lyrics-status {
+    font-size: 100%;
+}

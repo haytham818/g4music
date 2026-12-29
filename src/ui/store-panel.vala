@@ -88,6 +88,11 @@ namespace G4 {
             _current_list = _library_list;
             stack_view.add_titled (_library_list, PageName.PLAYING, _("Library")).icon_name = "user-home-symbolic";
 
+            _queue_list = create_queue_music_list ();
+            _playlist_stack.add (_queue_list, PageName.PLAYLIST);
+            _playlist_stack.bind_property ("visible-child", this, "visible-child");
+            stack_view.add_titled (_playlist_stack.widget, PageName.PLAYLIST, _("Playlists")).icon_name = "view-list-symbolic";
+
             _artist_list = create_artist_list ();
             _artist_stack.add (_artist_list, PageName.ARTIST);
             _artist_stack.bind_property ("visible-child", this, "visible-child");
@@ -97,11 +102,6 @@ namespace G4 {
             _album_stack.add (_album_list, PageName.ALBUM);
             _album_stack.bind_property ("visible-child", this, "visible-child");
             stack_view.add_titled (_album_stack.widget, PageName.ALBUM, _("Albums")).icon_name = "drive-multidisk-symbolic";
-
-            _queue_list = create_queue_music_list ();
-            _playlist_stack.add (_queue_list, PageName.PLAYLIST);
-            _playlist_stack.bind_property ("visible-child", this, "visible-child");
-            stack_view.add_titled (_playlist_stack.widget, PageName.PLAYLIST, _("Playlists")).icon_name = "view-list-symbolic";
 
             stack_view.transition_type = Gtk.StackTransitionType.SLIDE_LEFT_RIGHT;
             stack_view.bind_property ("visible-child", this, "visible-child");

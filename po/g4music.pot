@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: g4music\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-10-11 09:34+0800\n"
+"POT-Creation-Date: 2026-12-30 02:28+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,21 +16,22 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: data/app.desktop.in:3 data/app.metainfo.xml.in:4 src/application.vala:277
+#: data/app.desktop.in:2 data/app.metainfo.xml.in:4 src/application.vala:349
 #: src/main.vala:24
 msgid "Gapless"
 msgstr ""
 
-#: data/app.desktop.in:4
+#: data/app.desktop.in:3
 msgid "Music Player"
 msgstr ""
 
-#: data/app.desktop.in:5 data/app.metainfo.xml.in:7
+#: data/app.desktop.in:4 data/app.metainfo.xml.in:7
 msgid "Play your music elegantly"
 msgstr ""
 
-#: data/app.desktop.in:12
+#: data/app.desktop.in:11
 msgid "music;sound;player;media;audio;playlist;"
 msgstr ""
 
@@ -193,8 +194,12 @@ msgctxt "shortcut window"
 msgid "Save List"
 msgstr ""
 
-#: src/gtk/play-panel.ui:16 src/ui/music-list.vala:629
-#: src/ui/store-panel.vala:421
+#: src/gtk/lyrics-view.ui:63 src/ui/lyrics-view.vala:248
+msgid "No lyrics"
+msgstr ""
+
+#: src/gtk/play-panel.ui:16 src/ui/music-list.vala:636
+#: src/ui/store-panel.vala:504 src/ui/store-panel.vala:564
 msgid "Back"
 msgstr ""
 
@@ -215,134 +220,439 @@ msgid "Grid view for artists/albums"
 msgstr ""
 
 #: src/gtk/preferences.ui:44
+msgid "Show songs on artist pages"
+msgstr ""
+
+#: src/gtk/preferences.ui:56
 msgid "Single click to activate item"
 msgstr ""
 
-#: src/gtk/preferences.ui:56 src/application.vala:425
+#: src/gtk/preferences.ui:68 src/application.vala:608
 msgid "Keep playing after window closed"
 msgstr ""
 
-#: src/gtk/preferences.ui:69
+#: src/gtk/preferences.ui:81 src/ui/store-panel.vala:90
 msgid "Library"
 msgstr ""
 
-#: src/gtk/preferences.ui:73
+#: src/gtk/preferences.ui:85
 msgid "Load music from folder"
 msgstr ""
 
-#: src/gtk/preferences.ui:85
+#: src/gtk/preferences.ui:97
 msgid "Monitor local file changes"
 msgstr ""
 
-#: src/gtk/preferences.ui:97
+#: src/gtk/preferences.ui:109
 msgid "Load thumbnails for non-local files"
 msgstr ""
 
-#: src/gtk/preferences.ui:98
+#: src/gtk/preferences.ui:110
 msgid "May cause slowdowns and excess network usage"
 msgstr ""
 
-#: src/gtk/preferences.ui:111
+#: src/gtk/preferences.ui:123
 msgid "Playback"
 msgstr ""
 
-#: src/gtk/preferences.ui:115
+#: src/gtk/preferences.ui:127
 msgid "Show audio peak level"
 msgstr ""
 
-#: src/gtk/preferences.ui:119
+#: src/gtk/preferences.ui:131
 msgid "Display characters"
 msgstr ""
 
-#: src/gtk/preferences.ui:134
+#: src/gtk/preferences.ui:146
 msgid "Rotate album cover"
 msgstr ""
 
-#: src/gtk/preferences.ui:146
+#: src/gtk/preferences.ui:158
 msgid "Enable gapless playback"
 msgstr ""
 
-#: src/gtk/preferences.ui:158
+#: src/gtk/preferences.ui:170
 msgid "Normalize volume with ReplayGain"
 msgstr ""
 
-#: src/gtk/preferences.ui:164
+#: src/gtk/preferences.ui:176
 msgid "Prefer audio sink of GStreamer"
 msgstr ""
 
-#: src/gtk/store-panel.ui:22
+#: src/gtk/preferences.ui:183
+msgid "Lyrics"
+msgstr ""
+
+#: src/gtk/preferences.ui:187
+msgid "Show lyrics"
+msgstr ""
+
+#: src/gtk/preferences.ui:199
+msgid "Lyrics Sources"
+msgstr ""
+
+#: src/gtk/preferences.ui:200
+msgid "Tried in this order."
+msgstr ""
+
+#: src/gtk/preferences.ui:213
+msgid "Prefer synchronized lyrics"
+msgstr ""
+
+#: src/gtk/preferences.ui:225
+msgid "Show only the current line"
+msgstr ""
+
+#: src/gtk/preferences.ui:226
+msgid ""
+"Applies to the lyrics bar under the song list. The current line is shown "
+"larger."
+msgstr ""
+
+#: src/gtk/preferences.ui:238
+msgid "Show translation as the main line"
+msgstr ""
+
+#: src/gtk/preferences.ui:239
+msgid "The translation is shown larger, the original beneath it."
+msgstr ""
+
+#: src/gtk/preferences.ui:251
+msgid "Timing offset"
+msgstr ""
+
+#: src/gtk/preferences.ui:252
+msgid ""
+"Adjust in milliseconds if lyrics run ahead or behind. Positive values show "
+"lyrics later."
+msgstr ""
+
+#: src/gtk/preferences.ui:267
+msgid "Local Listening History"
+msgstr ""
+
+#: src/gtk/preferences.ui:271
+msgid "Record Listening History"
+msgstr ""
+
+#: src/gtk/preferences.ui:272
+msgid ""
+"Stored only on this device. A play counts after 30 seconds once half the "
+"track or 4 minutes has played, whichever comes first. Past plays are not "
+"imported."
+msgstr ""
+
+#: src/gtk/preferences.ui:285 src/ui/preferences.vala:456
+msgid "Clear Listening History"
+msgstr ""
+
+#: src/gtk/preferences.ui:286
+msgid ""
+"Deletes local listening records. Last.fm scrobbles waiting to be sent are "
+"not affected."
+msgstr ""
+
+#: src/gtk/preferences.ui:290 src/gtk/preferences.ui:356
+#: src/gtk/preferences.ui:622
+msgid "Clear…"
+msgstr ""
+
+#: src/gtk/preferences.ui:300
+msgid "Last.fm Scrobbling"
+msgstr ""
+
+#: src/gtk/preferences.ui:304 src/gtk/preferences.ui:519
+msgid "Account"
+msgstr ""
+
+#: src/gtk/preferences.ui:305 src/gtk/preferences.ui:520
+#: src/ui/preferences.vala:395 src/ui/preferences.vala:632
+#: src/utils/listening-manager.vala:1307 src/utils/listening-manager.vala:1360
+msgid "Not connected"
+msgstr ""
+
+#: src/gtk/preferences.ui:312
+msgid "Enable Scrobbling"
+msgstr ""
+
+#: src/gtk/preferences.ui:313 src/ui/preferences.vala:406
+#: src/ui/preferences.vala:410
+msgid "Connect Last.fm first."
+msgstr ""
+
+#: src/gtk/preferences.ui:325 src/gtk/preferences.ui:590
+msgid "Send Now Playing"
+msgstr ""
+
+#: src/gtk/preferences.ui:326 src/ui/preferences.vala:409
+msgid "Show the current track on your Last.fm profile while it plays."
+msgstr ""
+
+#: src/gtk/preferences.ui:338
+msgid "Scrobble Queue"
+msgstr ""
+
+#: src/gtk/preferences.ui:339
+msgid "Pending: 0 tracks"
+msgstr ""
+
+#: src/gtk/preferences.ui:343 src/gtk/preferences.ui:608
+msgid "Retry Now"
+msgstr ""
+
+#: src/gtk/preferences.ui:352 src/ui/preferences.vala:471
+msgid "Clear Scrobble Queue"
+msgstr ""
+
+#: src/gtk/preferences.ui:353
+msgid "Removes scrobbles waiting to be sent to Last.fm."
+msgstr ""
+
+#: src/gtk/preferences.ui:365 src/gtk/preferences.ui:631
+msgid "Connection"
+msgstr ""
+
+#: src/gtk/preferences.ui:366 src/ui/preferences.vala:438
+msgid "Last.fm uses your own API key and a browser sign-in."
+msgstr ""
+
+#: src/gtk/preferences.ui:374
+msgid "Revoke on Last.fm"
+msgstr ""
+
+#: src/gtk/preferences.ui:383 src/ui/preferences.vala:432
+#: src/ui/preferences.vala:893 src/ui/preferences.vala:901
+msgid "Connect Last.fm"
+msgstr ""
+
+#: src/gtk/preferences.ui:397
+msgid "API Credentials"
+msgstr ""
+
+#: src/gtk/preferences.ui:398 src/ui/preferences.vala:451
+msgid "Use your own Last.fm API key and shared secret."
+msgstr ""
+
+#: src/gtk/preferences.ui:402
+msgid "Personal API key required"
+msgstr ""
+
+#: src/gtk/preferences.ui:403
+msgid ""
+"Last.fm requires your own API key. Creating a new API key currently requires "
+"Last.fm Pro; scrobbling itself does not. The shared secret is stored in the "
+"system keyring, never in app settings."
+msgstr ""
+
+#: src/gtk/preferences.ui:420
+msgid "Open Last.fm API Accounts"
+msgstr ""
+
+#: src/gtk/preferences.ui:430
+msgid "API Key"
+msgstr ""
+
+#: src/gtk/preferences.ui:435
+msgid "Shared Secret"
+msgstr ""
+
+#: src/gtk/preferences.ui:440
+msgid "Callback URL"
+msgstr ""
+
+#: src/gtk/preferences.ui:445 src/ui/taglist-dialog.vala:125
+msgid "Copy"
+msgstr ""
+
+#: src/gtk/preferences.ui:453
+msgid "Automatic browser sign-in"
+msgstr ""
+
+#: src/gtk/preferences.ui:454
+msgid ""
+"Set this Callback URL in your Last.fm API account for automatic browser sign-"
+"in. If you leave it unset or the port is busy, you can still finish with the "
+"button below."
+msgstr ""
+
+#: src/gtk/preferences.ui:460
+msgid "Save credentials"
+msgstr ""
+
+#: src/gtk/preferences.ui:461
+msgid "Enter the shared secret again when saving. It is never shown again."
+msgstr ""
+
+#: src/gtk/preferences.ui:465
+msgid "Save Credentials"
+msgstr ""
+
+#: src/gtk/preferences.ui:480 src/utils/listening-manager.vala:1352
+msgid "ListenBrainz"
+msgstr ""
+
+#: src/gtk/preferences.ui:484
+msgid "Free, no Pro subscription or API key"
+msgstr ""
+
+#: src/gtk/preferences.ui:485
+msgid ""
+"ListenBrainz is free and needs no Pro subscription or API key. Create a free "
+"account at listenbrainz.org, copy your personal User Token from Settings, "
+"and paste it below. Token is stored in your system keyring."
+msgstr ""
+
+#: src/gtk/preferences.ui:502
+msgid "Open ListenBrainz Token Settings"
+msgstr ""
+
+#: src/gtk/preferences.ui:508
+msgid "Create Free Account"
+msgstr ""
+
+#: src/gtk/preferences.ui:527
+msgid "Connect with Token"
+msgstr ""
+
+#: src/gtk/preferences.ui:528 src/ui/preferences.vala:647
+msgid "Paste your personal ListenBrainz User Token below."
+msgstr ""
+
+#: src/gtk/preferences.ui:532
+msgid "User Token"
+msgstr ""
+
+#: src/gtk/preferences.ui:537
+msgid "Connect"
+msgstr ""
+
+#: src/gtk/preferences.ui:538
+msgid "Verifies the token and fetches your ListenBrainz username."
+msgstr ""
+
+#: src/gtk/preferences.ui:552
+msgid "Save Token & Connect"
+msgstr ""
+
+#: src/gtk/preferences.ui:565 src/ui/preferences.vala:599
+msgid "Connection Status"
+msgstr ""
+
+#: src/gtk/preferences.ui:577
+msgid "Enable ListenBrainz"
+msgstr ""
+
+#: src/gtk/preferences.ui:578 src/ui/preferences.vala:651
+msgid "Send completed plays to ListenBrainz."
+msgstr ""
+
+#: src/gtk/preferences.ui:591 src/ui/preferences.vala:655
+msgid "Show the current track on your ListenBrainz profile while it plays."
+msgstr ""
+
+#: src/gtk/preferences.ui:603
+msgid "Pending Queue"
+msgstr ""
+
+#: src/gtk/preferences.ui:604
+msgid "Pending: 0 listens"
+msgstr ""
+
+#: src/gtk/preferences.ui:617 src/ui/preferences.vala:738
+msgid "Clear ListenBrainz Queue"
+msgstr ""
+
+#: src/gtk/preferences.ui:618
+msgid "Removes listens waiting to be sent to ListenBrainz."
+msgstr ""
+
+#: src/gtk/preferences.ui:632
+msgid "Connect a ListenBrainz account to sync your listening history."
+msgstr ""
+
+#: src/gtk/preferences.ui:640
+msgid "Revoke on ListenBrainz"
+msgstr ""
+
+#: src/gtk/preferences.ui:649 src/ui/preferences.vala:432
+#: src/ui/preferences.vala:681
+msgid "Disconnect…"
+msgstr ""
+
+#: src/gtk/store-panel.ui:23
 msgid "Main Menu"
 msgstr ""
 
-#: src/gtk/store-panel.ui:29 src/ui/playlist-dialog.vala:36
+#: src/gtk/store-panel.ui:30 src/ui/playlist-dialog.vala:36
 msgid "Search"
 msgstr ""
 
-#: src/gtk/store-panel.ui:39
+#: src/gtk/store-panel.ui:40
 msgid "Sort By"
 msgstr ""
 
-#: src/gtk/store-panel.ui:70
+#: src/gtk/store-panel.ui:71
 msgid "_Color Scheme"
 msgstr ""
 
-#: src/gtk/store-panel.ui:72
+#: src/gtk/store-panel.ui:73
 msgid "_System"
 msgstr ""
 
-#: src/gtk/store-panel.ui:77
+#: src/gtk/store-panel.ui:78
 msgid "_Light"
 msgstr ""
 
-#: src/gtk/store-panel.ui:82
+#: src/gtk/store-panel.ui:83
 msgid "_Dark"
 msgstr ""
 
-#: src/gtk/store-panel.ui:89
+#: src/gtk/store-panel.ui:90
 msgid "_Reload Library"
 msgstr ""
 
-#: src/gtk/store-panel.ui:93
+#: src/gtk/store-panel.ui:94
 msgid "_Multiple Select"
 msgstr ""
 
-#: src/gtk/store-panel.ui:97
+#: src/gtk/store-panel.ui:98
 msgid "_Save List"
 msgstr ""
 
-#: src/gtk/store-panel.ui:103
+#: src/gtk/store-panel.ui:104
 msgid "_Preferences"
 msgstr ""
 
-#: src/gtk/store-panel.ui:107
+#: src/gtk/store-panel.ui:108
 msgid "_Keyboard Shortcuts"
 msgstr ""
 
-#: src/gtk/store-panel.ui:111
+#: src/gtk/store-panel.ui:112
 msgid "_About"
 msgstr ""
 
-#: src/gtk/store-panel.ui:120 src/ui/preferences.vala:66
+#: src/gtk/store-panel.ui:121 src/ui/preferences.vala:183
 msgid "Album"
 msgstr ""
 
-#: src/gtk/store-panel.ui:125
+#: src/gtk/store-panel.ui:126
 msgid "Artist"
 msgstr ""
 
-#: src/gtk/store-panel.ui:130
+#: src/gtk/store-panel.ui:131
 msgid "Artist/Album"
 msgstr ""
 
-#: src/gtk/store-panel.ui:135
+#: src/gtk/store-panel.ui:136
 msgid "Title"
 msgstr ""
 
-#: src/gtk/store-panel.ui:140
+#: src/gtk/store-panel.ui:141
 msgid "Recent"
 msgstr ""
 
-#: src/gtk/store-panel.ui:145
+#. Translators: play the current list in random order
+#: src/gtk/store-panel.ui:146 src/ui/play-bar.vala:165
 msgid "Shuffle"
 msgstr ""
 
@@ -358,147 +668,156 @@ msgstr ""
 msgid "Export cover failed"
 msgstr ""
 
-#: src/application.vala:350
+#: src/application.vala:454
 msgid "Save playlist failed"
 msgstr ""
 
-#: src/application.vala:447
+#: src/application.vala:644
 msgid "Playlist Files"
 msgstr ""
 
-#: src/application.vala:461
+#: src/application.vala:659
 msgid "Save playlist successfully"
 msgstr ""
 
-#: src/application.vala:597
+#: src/application.vala:810
 msgid "Keep playing"
 msgstr ""
 
-#: src/ui/dialogs.vala:51
-msgid "A fast, fluent, light weight music player written in GTK4."
-msgstr ""
-
 #. Translators: Replace "translator-credits" with your names, one name per line
-#: src/ui/dialogs.vala:53
+#: src/ui/dialogs.vala:52
 msgid "translator-credits"
 msgstr ""
 
-#: src/ui/dialogs.vala:99 src/ui/dialogs.vala:111
+#: src/ui/dialogs.vala:98 src/ui/dialogs.vala:110
 msgid "No"
 msgstr ""
 
-#: src/ui/dialogs.vala:100 src/ui/dialogs.vala:111
+#: src/ui/dialogs.vala:99 src/ui/dialogs.vala:110
 msgid "Yes"
 msgstr ""
 
-#: src/ui/music-list.vala:272
+#: src/ui/lyrics-view.vala:245
+msgid "Searching lyrics…"
+msgstr ""
+
+#: src/ui/music-list.vala:280
 msgid "Playlist is modified, save it?"
 msgstr ""
 
 #. Translators: Play this music at next position of current playing music
-#: src/ui/music-list.vala:402 src/ui/music-list.vala:418
-#: src/ui/music-widgets.vala:277 src/ui/music-widgets.vala:299
+#: src/ui/music-list.vala:409 src/ui/music-list.vala:425
+#: src/ui/music-widgets.vala:278 src/ui/music-widgets.vala:300
 msgid "Play at _Next"
 msgstr ""
 
-#: src/ui/music-list.vala:404 src/ui/music-list.vala:420
-#: src/ui/music-widgets.vala:278 src/ui/music-widgets.vala:300
+#: src/ui/music-list.vala:411 src/ui/music-list.vala:427
+#: src/ui/music-widgets.vala:279 src/ui/music-widgets.vala:301
 msgid "Add to _Queue"
 msgstr ""
 
-#: src/ui/music-list.vala:405 src/ui/music-widgets.vala:279
-#: src/ui/music-widgets.vala:301 src/ui/music-widgets.vala:320
+#: src/ui/music-list.vala:412 src/ui/music-widgets.vala:280
+#: src/ui/music-widgets.vala:302 src/ui/music-widgets.vala:321
 msgid "Add to _Playlist…"
 msgstr ""
 
-#: src/ui/music-list.vala:406 src/ui/music-list.vala:424
+#: src/ui/music-list.vala:413 src/ui/music-list.vala:431
 msgid "_Remove"
 msgstr ""
 
-#: src/ui/music-list.vala:425 src/ui/music-widgets.vala:286
+#: src/ui/music-list.vala:432 src/ui/music-widgets.vala:287
 msgid "_Move to Trash"
 msgstr ""
 
-#: src/ui/music-list.vala:633
+#: src/ui/music-list.vala:640
 msgid "Select All"
 msgstr ""
 
-#: src/ui/music-list.vala:650
+#: src/ui/music-list.vala:657
 msgid "Play at Next"
 msgstr ""
 
-#: src/ui/music-list.vala:657
+#: src/ui/music-list.vala:664
 msgid "Add to Queue"
 msgstr ""
 
-#: src/ui/music-list.vala:664 src/ui/playlist-dialog.vala:19
+#: src/ui/music-list.vala:671 src/ui/playlist-dialog.vala:19
 msgid "Add to Playlist"
 msgstr ""
 
-#: src/ui/music-list.vala:671
+#: src/ui/music-list.vala:678
 msgid "Remove"
 msgstr ""
 
-#: src/ui/music-widgets.vala:274 src/ui/music-widgets.vala:296
-#: src/ui/store-panel.vala:429
+#: src/ui/music-widgets.vala:275 src/ui/music-widgets.vala:297
+#: src/ui/store-panel.vala:510 src/ui/store-panel.vala:572
 msgid "Play"
 msgstr ""
 
-#: src/ui/music-widgets.vala:275 src/ui/music-widgets.vala:297
+#: src/ui/music-widgets.vala:276 src/ui/music-widgets.vala:298
 msgid "_Random Play"
 msgstr ""
 
-#: src/ui/music-widgets.vala:285
+#: src/ui/music-widgets.vala:286
 msgid "Show List _File"
 msgstr ""
 
-#: src/ui/music-widgets.vala:308 src/ui/play-panel.vala:60
+#: src/ui/music-widgets.vala:309 src/ui/play-panel.vala:78
 msgid "Search Title"
 msgstr ""
 
-#: src/ui/music-widgets.vala:309 src/ui/play-panel.vala:58
+#: src/ui/music-widgets.vala:310 src/ui/play-panel.vala:76
 msgid "Search Album"
 msgstr ""
 
-#: src/ui/music-widgets.vala:310 src/ui/play-panel.vala:59
+#: src/ui/music-widgets.vala:311 src/ui/play-panel.vala:77
 msgid "Search Artist"
 msgstr ""
 
-#: src/ui/music-widgets.vala:314
+#: src/ui/music-widgets.vala:315
 msgid "Show Cover _File"
 msgstr ""
 
-#: src/ui/music-widgets.vala:316
+#: src/ui/music-widgets.vala:317
 msgid "_Export Cover"
 msgstr ""
 
-#: src/ui/music-widgets.vala:317
+#: src/ui/music-widgets.vala:318
 msgid "Show _Tags…"
 msgstr ""
 
-#: src/ui/music-widgets.vala:318
+#: src/ui/music-widgets.vala:319
 msgid "Show Music _File"
 msgstr ""
 
-#. Translators: single loop the current music
-#: src/ui/play-bar.vala:72
-msgid "Single Loop"
-msgstr ""
-
-#: src/ui/play-bar.vala:82
+#: src/ui/play-bar.vala:81
 msgid "Play Previous"
 msgstr ""
 
 #. media-playback-pause-symbolic
-#: src/ui/play-bar.vala:88
+#: src/ui/play-bar.vala:87
 msgid "Play/Pause"
 msgstr ""
 
-#: src/ui/play-bar.vala:95
+#: src/ui/play-bar.vala:94
 msgid "Play Next"
 msgstr ""
 
-#: src/ui/play-panel.vala:255
+#. Translators: single loop the current music
+#: src/ui/play-bar.vala:160
+msgid "Single Loop"
+msgstr ""
+
+#. Translators: play the current list in order
+#: src/ui/play-bar.vala:170
+msgid "Play in Order"
+msgstr ""
+
+#: src/ui/play-panel.vala:71
+msgid "Playing"
+msgstr ""
+
+#: src/ui/play-panel.vala:311
 msgid ""
 "Drag and drop music files here,\n"
 "or change music location: "
@@ -508,45 +827,621 @@ msgstr ""
 msgid "New Playlist"
 msgstr ""
 
-#: src/ui/playlist-dialog.vala:98 src/ui/store-panel.vala:692
+#: src/ui/playlist-dialog.vala:98
 #, c-format
 msgid "No playlist found in %s"
 msgstr ""
 
-#: src/ui/preferences.vala:44 src/ui/preferences.vala:66
+#: src/ui/preferences.vala:158 src/ui/preferences.vala:183
 msgid "Never"
 msgstr ""
 
-#: src/ui/preferences.vala:44
+#: src/ui/preferences.vala:158
 msgid "Always"
 msgstr ""
 
-#: src/ui/preferences.vala:44
+#: src/ui/preferences.vala:158
 msgid "Art Only"
 msgstr ""
 
-#: src/ui/preferences.vala:66
+#: src/ui/preferences.vala:183
 msgid "Track"
 msgstr ""
 
-#: src/ui/store-panel.vala:84
-msgid "Playing"
+#: src/ui/preferences.vala:267
+msgid "Move up"
 msgstr ""
 
-#: src/ui/store-panel.vala:89
-msgid "Artists"
+#: src/ui/preferences.vala:272
+msgid "Move down"
 msgstr ""
 
-#: src/ui/store-panel.vala:94
+#: src/ui/preferences.vala:304
+msgid "Local files and tags"
+msgstr ""
+
+#: src/ui/preferences.vala:306
+msgid "LRCLIB"
+msgstr ""
+
+#: src/ui/preferences.vala:308
+msgid "NetEase Cloud Music"
+msgstr ""
+
+#: src/ui/preferences.vala:310
+msgid "QQ Music"
+msgstr ""
+
+#: src/ui/preferences.vala:312
+msgid "Kugou Music"
+msgstr ""
+
+#: src/ui/preferences.vala:375 src/utils/listening-manager.vala:1304
+msgid "Connected to Last.fm"
+msgstr ""
+
+#: src/ui/preferences.vala:388
+msgid "Session expired — sign in again"
+msgstr ""
+
+#: src/ui/preferences.vala:392 src/ui/preferences.vala:629
+#: src/ui/preferences.vala:644 src/utils/listening-manager.vala:1303
+#: src/utils/listening-manager.vala:1356
+#, c-format
+msgid "Connected as %s"
+msgstr ""
+
+#: src/ui/preferences.vala:393 src/ui/preferences.vala:630
+#: src/ui/preferences.vala:644 src/ui/stats-page.vala:775
+#: src/ui/stats-page.vala:778
+msgid "Connected"
+msgstr ""
+
+#: src/ui/preferences.vala:399
+msgid "System keyring unavailable — sign-in lasts for this session only"
+msgstr ""
+
+#: src/ui/preferences.vala:405
+msgid "Send completed plays to your Last.fm profile."
+msgstr ""
+
+#: src/ui/preferences.vala:406 src/ui/preferences.vala:410
+msgid "Sign in again first."
+msgstr ""
+
+#: src/ui/preferences.vala:413
+#, c-format
+msgid "Pending: %s track"
+msgid_plural "Pending: %s tracks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/preferences.vala:418 src/ui/preferences.vala:664
+msgid "Syncing…"
+msgstr ""
+
+#: src/ui/preferences.vala:420
+msgid "Sign in again to continue"
+msgstr ""
+
+#: src/ui/preferences.vala:431
+msgid "Sign in Again"
+msgstr ""
+
+#: src/ui/preferences.vala:435
+msgid "Your Last.fm session expired. Sign in again to reconnect."
+msgstr ""
+
+#: src/ui/preferences.vala:437
+msgid "Your session is saved on this device."
+msgstr ""
+
+#: src/ui/preferences.vala:450
+msgid "API key saved. The shared secret is stored in the system keyring."
+msgstr ""
+
+#: src/ui/preferences.vala:457
+msgid ""
+"Delete all local listening history? This cannot be undone. Scrobbles waiting "
+"to be sent to Last.fm are not affected."
+msgstr ""
+
+#: src/ui/preferences.vala:458 src/ui/preferences.vala:473
+#: src/ui/preferences.vala:740
+msgid "Clear"
+msgstr ""
+
+#: src/ui/preferences.vala:464
+msgid "Listening history cleared"
+msgstr ""
+
+#: src/ui/preferences.vala:472
+msgid "Delete scrobbles waiting to be sent to Last.fm? This cannot be undone."
+msgstr ""
+
+#: src/ui/preferences.vala:480
+msgid "Scrobble queue cleared"
+msgstr ""
+
+#: src/ui/preferences.vala:500
+msgid "Copied"
+msgstr ""
+
+#: src/ui/preferences.vala:511
+msgid "Enter the API key and shared secret first"
+msgstr ""
+
+#: src/ui/preferences.vala:515
+msgid "The API key must be 32 hexadecimal characters"
+msgstr ""
+
+#: src/ui/preferences.vala:527
+msgid "API credentials saved"
+msgstr ""
+
+#: src/ui/preferences.vala:530 src/ui/preferences.vala:533
+msgid "Could not save API credentials"
+msgstr ""
+
+#: src/ui/preferences.vala:548
+msgid "Enter your Last.fm API key and shared secret first"
+msgstr ""
+
+#: src/ui/preferences.vala:570
+#, c-format
+msgid "Also clear %s pending scrobble"
+msgid_plural "Also clear %s pending scrobbles"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/preferences.vala:575
+msgid "Disconnect Last.fm"
+msgstr ""
+
+#: src/ui/preferences.vala:576
+msgid ""
+"Signing out removes the Last.fm session saved on this device. You can sign "
+"in again at any time."
+msgstr ""
+
+#: src/ui/preferences.vala:577 src/ui/preferences.vala:770
+msgid "Disconnect"
+msgstr ""
+
+#: src/ui/preferences.vala:587
+msgid "Disconnected from Last.fm"
+msgstr ""
+
+#: src/ui/preferences.vala:599
+msgid "Connection Failed"
+msgstr ""
+
+#: src/ui/preferences.vala:625
+msgid "Token expired — paste a new User Token to reconnect"
+msgstr ""
+
+#: src/ui/preferences.vala:646
+msgid "Token expired — paste a new User Token below."
+msgstr ""
+
+#: src/ui/preferences.vala:652 src/ui/preferences.vala:656
+msgid "Paste a new User Token to reconnect."
+msgstr ""
+
+#: src/ui/preferences.vala:652 src/ui/preferences.vala:656
+msgid "Connect ListenBrainz first."
+msgstr ""
+
+#: src/ui/preferences.vala:659
+#, c-format
+msgid "Pending: %s listen"
+msgid_plural "Pending: %s listens"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/preferences.vala:666
+msgid "Paste a new User Token to continue"
+msgstr ""
+
+#: src/ui/preferences.vala:680
+msgid "Reconnect…"
+msgstr ""
+
+#: src/ui/preferences.vala:681
+msgid "Reconnect"
+msgstr ""
+
+#: src/ui/preferences.vala:683
+msgid "Your ListenBrainz token expired. Paste a new token to reconnect."
+msgstr ""
+
+#: src/ui/preferences.vala:685
+msgid "Your ListenBrainz token is saved on this device."
+msgstr ""
+
+#: src/ui/preferences.vala:686
+msgid "Paste a new User Token above to reconnect."
+msgstr ""
+
+#: src/ui/preferences.vala:698
+msgid "Enter your ListenBrainz User Token first"
+msgstr ""
+
+#: src/ui/preferences.vala:714
+#, c-format
+msgid "Connected to ListenBrainz as %s"
+msgstr ""
+
+#: src/ui/preferences.vala:715 src/utils/listening-manager.vala:1357
+msgid "Connected to ListenBrainz"
+msgstr ""
+
+#: src/ui/preferences.vala:720
+msgid "Could not connect to ListenBrainz"
+msgstr ""
+
+#: src/ui/preferences.vala:739
+msgid ""
+"Delete listens waiting to be sent to ListenBrainz? This cannot be undone."
+msgstr ""
+
+#: src/ui/preferences.vala:747
+msgid "ListenBrainz queue cleared"
+msgstr ""
+
+#: src/ui/preferences.vala:763
+#, c-format
+msgid "Also clear %s pending listen"
+msgid_plural "Also clear %s pending listens"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/preferences.vala:768
+msgid "Disconnect ListenBrainz"
+msgstr ""
+
+#: src/ui/preferences.vala:769
+msgid ""
+"Signing out removes the ListenBrainz token saved on this device. You can "
+"connect again by pasting a token."
+msgstr ""
+
+#: src/ui/preferences.vala:780
+msgid "Disconnected from ListenBrainz"
+msgstr ""
+
+#: src/ui/preferences.vala:849 src/ui/preferences.vala:882
+msgid "Cancel"
+msgstr ""
+
+#: src/ui/preferences.vala:880
+msgid "Reopen Browser"
+msgstr ""
+
+#: src/ui/preferences.vala:881
+msgid "I Have Authorized"
+msgstr ""
+
+#: src/ui/preferences.vala:955
+msgid "Starting sign-in…"
+msgstr ""
+
+#: src/ui/preferences.vala:967
+msgid "Could not start Last.fm sign-in"
+msgstr ""
+
+#: src/ui/preferences.vala:1012
+msgid "Authorization is not complete yet"
+msgstr ""
+
+#: src/ui/preferences.vala:1034
+msgid "Last.fm authorization failed"
+msgstr ""
+
+#: src/ui/preferences.vala:1050
+msgid "Waiting for authorization in your browser…"
+msgstr ""
+
+#: src/ui/stats-page.vala:280
+msgid "7 Days"
+msgstr ""
+
+#: src/ui/stats-page.vala:281
+msgid "30 Days"
+msgstr ""
+
+#: src/ui/stats-page.vala:282
+msgid "90 Days"
+msgstr ""
+
+#: src/ui/stats-page.vala:283
+msgid "1 Year"
+msgstr ""
+
+#: src/ui/stats-page.vala:284
+msgid "All Time"
+msgstr ""
+
+#: src/ui/stats-page.vala:321
+msgid "How plays are counted"
+msgstr ""
+
+#: src/ui/stats-page.vala:356 src/ui/stats-page.vala:859
+msgid "No Listening History Yet"
+msgstr ""
+
+#: src/ui/stats-page.vala:361 src/ui/stats-page.vala:861
+msgid "Browse Library"
+msgstr ""
+
+#: src/ui/stats-page.vala:367
+msgid "Last.fm Settings"
+msgstr ""
+
+#: src/ui/stats-page.vala:403
+msgid "Plays"
+msgstr ""
+
+#: src/ui/stats-page.vala:403
+msgid "0 artists · 0 albums"
+msgstr ""
+
+#: src/ui/stats-page.vala:404
+msgid "Listening Time"
+msgstr ""
+
+#: src/ui/stats-page.vala:404 src/ui/stats-page.vala:917
+msgid "Actual time played"
+msgstr ""
+
+#: src/ui/stats-page.vala:405
+msgid "Active Days"
+msgstr ""
+
+#: src/ui/stats-page.vala:405 src/ui/stats-page.vala:919
+msgid "Days with plays"
+msgstr ""
+
+#: src/ui/stats-page.vala:406
+msgid "Daily Average"
+msgstr ""
+
+#: src/ui/stats-page.vala:406 src/ui/stats-page.vala:921
+msgid "Plays per active day"
+msgstr ""
+
+#: src/ui/stats-page.vala:415 src/ui/stats-page.vala:489
+#: src/ui/stats-page.vala:512 src/ui/stats-page.vala:552
+#: src/ui/stats-page.vala:957
+msgid "No plays in this time range"
+msgstr ""
+
+#: src/ui/stats-page.vala:420
+msgid "Show All Time"
+msgstr ""
+
+#: src/ui/stats-page.vala:455
+msgid "Top"
+msgstr ""
+
+#: src/ui/stats-page.vala:467
+msgid "Tracks"
+msgstr ""
+
+#: src/ui/stats-page.vala:468 src/ui/store-panel.vala:105
 msgid "Albums"
 msgstr ""
 
-#: src/ui/store-panel.vala:99
+#: src/ui/stats-page.vala:469 src/ui/store-panel.vala:100
+msgid "Artists"
+msgstr ""
+
+#: src/ui/stats-page.vala:504
+msgid "Listening Activity"
+msgstr ""
+
+#: src/ui/stats-page.vala:530
+msgid "Listening Clock"
+msgstr ""
+
+#: src/ui/stats-page.vala:569
+msgid "Recently Played"
+msgstr ""
+
+#: src/ui/stats-page.vala:574
+msgid "Latest plays (all time)"
+msgstr ""
+
+#: src/ui/stats-page.vala:588
+msgid "No plays yet"
+msgstr ""
+
+#: src/ui/stats-page.vala:749
+msgid ""
+"A play counts once a track is longer than 30 seconds and you have listened "
+"to half of it or 4 minutes, whichever comes first. Pausing and seeking do "
+"not add listening time.\n"
+"\n"
+"Repeat-one counts each loop as a new play. Times are shown in your local "
+"timezone.\n"
+"\n"
+"Collaborative tracks count toward each individual artist (matching the "
+"Artists page), so artist totals may add up to more than total plays.\n"
+"\n"
+"Stored only on this device. Plays from before this feature was enabled are "
+"not imported, and local history is not uploaded retroactively to Last.fm."
+msgstr ""
+
+#: src/ui/stats-page.vala:751
+msgid "Local listening history recording is currently turned off."
+msgstr ""
+
+#: src/ui/stats-page.vala:770
+msgid "Last.fm: Sign in again"
+msgstr ""
+
+#: src/ui/stats-page.vala:772
+msgid "ListenBrainz: Sign in again"
+msgstr ""
+
+#: src/ui/stats-page.vala:774
+#, c-format
+msgid "Last.fm: %s"
+msgstr ""
+
+#: src/ui/stats-page.vala:777
+#, c-format
+msgid "ListenBrainz: %s"
+msgstr ""
+
+#: src/ui/stats-page.vala:784
+msgid "Open scrobbling settings"
+msgstr ""
+
+#: src/ui/stats-page.vala:801
+msgid "Scrobbling: Sign in again"
+msgstr ""
+
+#: src/ui/stats-page.vala:803
+msgid "Last.fm + ListenBrainz"
+msgstr ""
+
+#: src/ui/stats-page.vala:806
+#, c-format
+msgid "ListenBrainz · %s"
+msgstr ""
+
+#: src/ui/stats-page.vala:807
+msgid "ListenBrainz · Connected"
+msgstr ""
+
+#: src/ui/stats-page.vala:810
+#, c-format
+msgid "Last.fm · %s"
+msgstr ""
+
+#: src/ui/stats-page.vala:811
+msgid "Last.fm · Connected"
+msgstr ""
+
+#: src/ui/stats-page.vala:813
+msgid "Scrobbling: Not connected"
+msgstr ""
+
+#: src/ui/stats-page.vala:854
+msgid "Listening History Is Off"
+msgstr ""
+
+#: src/ui/stats-page.vala:855
+msgid ""
+"Listening history is recorded only on this device. Past plays are not "
+"imported. Turn it on to start keeping track of what you listen to."
+msgstr ""
+
+#: src/ui/stats-page.vala:856
+msgid "Enable Local History"
+msgstr ""
+
+#: src/ui/stats-page.vala:860
+msgid ""
+"Plays count once a track is longer than 30 seconds and you have listened to "
+"half of it or 4 minutes, whichever comes first. Listening history is kept "
+"only on this device."
+msgstr ""
+
+#: src/ui/stats-page.vala:913
+#, c-format
+msgid "%s artists · %s albums"
+msgstr ""
+
+#: src/ui/stats-page.vala:956
+msgid "Nothing to show here"
+msgstr ""
+
+#: src/ui/stats-page.vala:1005 src/ui/stats-page.vala:1253
+msgid "Unknown"
+msgstr ""
+
+#: src/ui/stats-page.vala:1027 src/ui/stats-page.vala:1113
+#: src/ui/stats-page.vala:1181 src/ui/stats-widgets.vala:184
+#, c-format
+msgid "%s play"
+msgid_plural "%s plays"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/stats-page.vala:1180 src/utils/stats-store.vala:619
+#, c-format
+msgid "%s · %s"
+msgstr ""
+
+#: src/ui/stats-page.vala:1197
+#, c-format
+msgid "Peak hour: %s"
+msgstr ""
+
+#: src/ui/stats-page.vala:1212
+#, c-format
+msgid "Busiest day: %s"
+msgstr ""
+
+#: src/ui/stats-page.vala:1312 src/ui/stats-page.vala:1317
+msgid "This track is no longer in your library"
+msgstr ""
+
+#: src/ui/stats-page.vala:1381
+msgid "This album is no longer in your library"
+msgstr ""
+
+#: src/ui/stats-page.vala:1392
+msgid "This artist is no longer in your library"
+msgstr ""
+
+#: src/ui/stats-widgets.vala:21 src/ui/stats-widgets.vala:24
+msgid "0 min"
+msgstr ""
+
+#: src/ui/stats-widgets.vala:29
+#, c-format
+msgid "%s d %s h"
+msgstr ""
+
+#: src/ui/stats-widgets.vala:31
+#, c-format
+msgid "%s h %s min"
+msgstr ""
+
+#: src/ui/stats-widgets.vala:32
+#, c-format
+msgid "%s min"
+msgstr ""
+
+#: src/ui/stats-widgets.vala:41
+msgid "Just now"
+msgstr ""
+
+#: src/ui/stats-widgets.vala:44
+#, c-format
+msgid "%d min ago"
+msgid_plural "%d min ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/stats-widgets.vala:56
+#, c-format
+msgid "Yesterday %s"
+msgstr ""
+
+#: src/ui/store-panel.vala:95
 msgid "Playlists"
 msgstr ""
 
-#: src/ui/taglist-dialog.vala:125
-msgid "Copy"
+#: src/ui/store-panel.vala:108
+msgid "Stats"
+msgstr ""
+
+#: src/ui/store-panel.vala:519
+msgid "Switch between songs and albums"
 msgstr ""
 
 #. Translators: Current volume percent: 0~100%
@@ -555,8 +1450,287 @@ msgstr ""
 msgid "Volume %d%%"
 msgstr ""
 
-#: src/ui/window.vala:112
+#: src/ui/window.vala:127
 msgid "Show"
+msgstr ""
+
+#: src/utils/lastfm-auth-server.vala:52
+msgid "Invalid Last.fm callback port"
+msgstr ""
+
+#: src/utils/lastfm-auth-server.vala:78
+msgid "Not Found"
+msgstr ""
+
+#: src/utils/lastfm-auth-server.vala:85
+msgid "Invalid authorization callback"
+msgstr ""
+
+#: src/utils/lastfm-auth-server.vala:88
+msgid "Last.fm authorization complete. You can return to Gapless."
+msgstr ""
+
+#: src/utils/lastfm-client.vala:164 src/utils/lastfm-client.vala:185
+#: src/utils/lastfm-client.vala:190 src/utils/lastfm-client.vala:196
+#: src/utils/lastfm-client.vala:262 src/utils/lastfm-client.vala:269
+#: src/utils/lastfm-client.vala:275 src/utils/lastfm-client.vala:281
+#: src/utils/lastfm-client.vala:289 src/utils/lastfm-client.vala:297
+#: src/utils/lastfm-client.vala:311 src/utils/lastfm-client.vala:399
+#: src/utils/lastfm-client.vala:434
+msgid "Invalid response from Last.fm"
+msgstr ""
+
+#: src/utils/lastfm-client.vala:353 src/utils/listenbrainz-client.vala:86
+#: src/utils/listenbrainz-client.vala:190
+#: src/utils/listenbrainz-client.vala:267
+msgid "Request cancelled"
+msgstr ""
+
+#: src/utils/lastfm-client.vala:377 src/utils/lastfm-client.vala:414
+#: src/utils/listenbrainz-client.vala:92 src/utils/listenbrainz-client.vala:196
+msgid "Network error"
+msgstr ""
+
+#: src/utils/lastfm-client.vala:388 src/utils/lastfm-client.vala:425
+#, c-format
+msgid "Last.fm error %d"
+msgstr ""
+
+#: src/utils/lastfm-client.vala:394 src/utils/lastfm-client.vala:430
+#, c-format
+msgid "Last.fm request failed (HTTP %u)"
+msgstr ""
+
+#: src/utils/listenbrainz-client.vala:99 src/utils/listenbrainz-client.vala:122
+msgid "Invalid ListenBrainz token"
+msgstr ""
+
+#: src/utils/listenbrainz-client.vala:105
+#: src/utils/listenbrainz-client.vala:111
+#: src/utils/listenbrainz-client.vala:212
+#: src/utils/listenbrainz-client.vala:217
+#, c-format
+msgid "ListenBrainz request failed (HTTP %u)"
+msgstr ""
+
+#: src/utils/listenbrainz-client.vala:115
+msgid "Invalid response from ListenBrainz"
+msgstr ""
+
+#: src/utils/listenbrainz-client.vala:206
+msgid "Rate limited by ListenBrainz"
+msgstr ""
+
+#: src/utils/listening-manager.vala:266
+msgid "Last.fm API key must be 32 hexadecimal characters."
+msgstr ""
+
+#: src/utils/listening-manager.vala:273
+msgid "Last.fm API secret cannot be empty."
+msgstr ""
+
+#: src/utils/listening-manager.vala:316
+msgid "Enter Last.fm API credentials first."
+msgstr ""
+
+#: src/utils/listening-manager.vala:333
+msgid "Requesting a Last.fm authorization token…"
+msgstr ""
+
+#: src/utils/listening-manager.vala:357
+#, c-format
+msgid "https://www.last.fm/api/auth/?api_key=%s&token=%s"
+msgstr ""
+
+#: src/utils/listening-manager.vala:373
+msgid "Open the link in your browser, then choose Finish Sign-In."
+msgstr ""
+
+#: src/utils/listening-manager.vala:374
+msgid "Open the link in your browser to authorize Last.fm."
+msgstr ""
+
+#: src/utils/listening-manager.vala:393
+msgid "No Last.fm authorization is in progress."
+msgstr ""
+
+#: src/utils/listening-manager.vala:461
+msgid "Not connected to Last.fm."
+msgstr ""
+
+#: src/utils/listening-manager.vala:467 src/utils/listening-manager.vala:1295
+#: src/utils/listening-manager.vala:1548
+msgid "Last.fm login expired. Please reconnect."
+msgstr ""
+
+#: src/utils/listening-manager.vala:473
+msgid "Last.fm scrobbling is disabled."
+msgstr ""
+
+#: src/utils/listening-manager.vala:481 src/utils/listening-manager.vala:1498
+#: src/utils/listening-manager.vala:1563
+#, c-format
+msgid "Rate limited by Last.fm. Try again in %lld seconds."
+msgstr ""
+
+#: src/utils/listening-manager.vala:521
+msgid "Enter your ListenBrainz user token."
+msgstr ""
+
+#: src/utils/listening-manager.vala:547
+msgid "ListenBrainz connection cancelled."
+msgstr ""
+
+#: src/utils/listening-manager.vala:550 src/utils/listening-manager.vala:1864
+msgid "Network error while contacting ListenBrainz."
+msgstr ""
+
+#: src/utils/listening-manager.vala:552
+msgid ""
+"Invalid ListenBrainz token. Copy the user token from listenbrainz.org/"
+"settings."
+msgstr ""
+
+#: src/utils/listening-manager.vala:564
+msgid "Could not save ListenBrainz credentials."
+msgstr ""
+
+#: src/utils/listening-manager.vala:625
+msgid "Not connected to ListenBrainz."
+msgstr ""
+
+#: src/utils/listening-manager.vala:631 src/utils/listening-manager.vala:1345
+#: src/utils/listening-manager.vala:1834
+msgid "ListenBrainz login expired. Please reconnect."
+msgstr ""
+
+#: src/utils/listening-manager.vala:637
+msgid "ListenBrainz syncing is disabled."
+msgstr ""
+
+#: src/utils/listening-manager.vala:645 src/utils/listening-manager.vala:1784
+#: src/utils/listening-manager.vala:1858
+#, c-format
+msgid "Rate limited by ListenBrainz. Try again in %lld seconds."
+msgstr ""
+
+#: src/utils/listening-manager.vala:808
+msgid "Last.fm connected."
+msgstr ""
+
+#: src/utils/listening-manager.vala:813
+#, c-format
+msgid "Connected to Last.fm as %s."
+msgstr ""
+
+#: src/utils/listening-manager.vala:814
+msgid "Connected to Last.fm."
+msgstr ""
+
+#: src/utils/listening-manager.vala:863
+msgid "Last.fm authorization was cancelled."
+msgstr ""
+
+#: src/utils/listening-manager.vala:865
+msgid "Network error while contacting Last.fm."
+msgstr ""
+
+#: src/utils/listening-manager.vala:867
+msgid "Authorization has not been completed in the browser yet."
+msgstr ""
+
+#: src/utils/listening-manager.vala:869
+msgid ""
+"The Last.fm authorization token is invalid or expired. Please connect again."
+msgstr ""
+
+#: src/utils/listening-manager.vala:872
+#, c-format
+msgid "Last.fm error (%d): %s"
+msgstr ""
+
+#: src/utils/listening-manager.vala:873
+#, c-format
+msgid "Last.fm error (%d)."
+msgstr ""
+
+#: src/utils/listening-manager.vala:877
+msgid "Last.fm authorization failed."
+msgstr ""
+
+#: src/utils/listening-manager.vala:1096
+msgid "The scrobble queue was full; oldest pending scrobbles were dropped."
+msgstr ""
+
+#: src/utils/listening-manager.vala:1128
+msgid "The ListenBrainz queue was full; oldest pending listens were dropped."
+msgstr ""
+
+#: src/utils/listening-manager.vala:1289
+msgid "Waiting for Last.fm authorization (manual)."
+msgstr ""
+
+#: src/utils/listening-manager.vala:1290
+msgid "Waiting for Last.fm authorization."
+msgstr ""
+
+#: src/utils/listening-manager.vala:1293
+msgid "Syncing scrobbles with Last.fm…"
+msgstr ""
+
+#: src/utils/listening-manager.vala:1299
+msgid "Last.fm"
+msgstr ""
+
+#: src/utils/listening-manager.vala:1300 src/utils/listening-manager.vala:1353
+#, c-format
+msgid "Connected as %s · %u pending"
+msgstr ""
+
+#: src/utils/listening-manager.vala:1309
+msgid "Last.fm not configured"
+msgstr ""
+
+#: src/utils/listening-manager.vala:1342
+msgid "Connecting to ListenBrainz…"
+msgstr ""
+
+#: src/utils/listening-manager.vala:1347
+msgid "Syncing listens with ListenBrainz…"
+msgstr ""
+
+#: src/utils/listening-manager.vala:1542
+msgid "Last.fm request failed"
+msgstr ""
+
+#: src/utils/listening-manager.vala:1628
+msgid "Last.fm ignored a scrobble."
+msgstr ""
+
+#: src/utils/listening-manager.vala:1647
+msgid "Daily scrobble limit reached"
+msgstr ""
+
+#: src/utils/listening-manager.vala:1656
+#, c-format
+msgid "Last.fm returned an unknown scrobble result (code %d)."
+msgstr ""
+
+#: src/utils/listening-manager.vala:1681
+msgid "No scrobble result returned by Last.fm."
+msgstr ""
+
+#: src/utils/listening-manager.vala:1695
+msgid "Daily scrobble limit reached. Will retry later."
+msgstr ""
+
+#: src/utils/listening-manager.vala:1820
+msgid "ListenBrainz request failed"
+msgstr ""
+
+#: src/utils/listening-manager.vala:1827
+#, c-format
+msgid "ListenBrainz rejected a listen: %s"
 msgstr ""
 
 #: src/utils/music.vala:2
@@ -565,4 +1739,25 @@ msgstr ""
 
 #: src/utils/music.vala:3
 msgid "Unknown Artist"
+msgstr ""
+
+#: src/utils/stats-store.vala:296 src/utils/stats-store.vala:301
+#, c-format
+msgid "%s – %s"
+msgstr ""
+
+#: src/utils/stats-store.vala:806 src/utils/stats-store.vala:891
+#: src/utils/stats-store.vala:935
+#, c-format
+msgid "%s: %lld plays"
+msgstr ""
+
+#: src/utils/stats-store.vala:843
+#, c-format
+msgid "%s – %s: %lld plays"
+msgstr ""
+
+#: src/utils/stats-store.vala:961
+#, c-format
+msgid "%d: %lld plays"
 msgstr ""

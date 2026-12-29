@@ -377,7 +377,7 @@ namespace G4 {
             }
         }
 
-        public uint update_store () {
+        public virtual uint update_store () {
             if (_music_node is Playlist) {
                 ((Playlist) _music_node).overwrite_to (_data_store);
             } else if (_music_node is Album) {
@@ -684,19 +684,17 @@ namespace G4 {
 
     public class MainMusicList : MusicList {
         public MainMusicList (Application app) {
-            base (app, typeof (Music), null, true);
-            _has_add_to_queque = false;
+            base (app, typeof (Music), null, false);
             _prompt_to_save = false;
         }
 
-        public override async Result save_if_modified (bool prompt = true) {
-            if (_modified) {
-                var ret = yield _app.save_queue_to_file ();
-                if (ret)
-                    modified = false;
-                return ret ? Result.OK : Result.FAILED;
-            }
-            return Result.OK;
+        //  Show all library musics in library sort order, independent of queue changes.
+        public override uint update_store () {
+            var musics = new GenericArray<Music> ();
+            _app.loader.library.get_musics (musics);
+            sort_music_array (musics, _app.sort_mode);
+            data_store.splice (0, data_store.get_n_items (), (Object[]) musics.data);
+            return musics.length;
         }
     }
 

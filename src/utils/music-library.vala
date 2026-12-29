@@ -375,6 +375,22 @@ namespace G4 {
             store.splice (0, store.get_n_items (), (Object[]) arr.data);
         }
 
+        public void get_musics (GenericArray<Music> musics) {
+            var seen = new GenericSet<string> (str_hash, str_equal);
+            lock (_albums) {
+                _albums.foreach ((name, album) => {
+                    var items = new GenericArray<Music> (album.length);
+                    album.get_sorted_musics (items);
+                    items.foreach ((music) => {
+                        if (!seen.contains (music.uri)) {
+                            seen.add (music.uri);
+                            musics.add (music);
+                        }
+                    });
+                });
+            }
+        }
+
         public void remove_music (Music music) {
             unowned var album_key = music.album_key;
             lock (_albums) {

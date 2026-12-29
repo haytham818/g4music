@@ -84,10 +84,9 @@ namespace G4 {
             search_entry.search_changed.connect (on_search_text_changed);
 
             _main_list = create_main_music_list ();
-            _main_list.data_store = _app.music_queue;
-            _app.current_list = _main_list.filter_model;
+            _main_list.update_store ();
             _current_list = _main_list;
-            stack_view.add_titled (_main_list, PageName.PLAYING, _("Playing")).icon_name = "user-home-symbolic";
+            stack_view.add_titled (_main_list, PageName.PLAYING, _("Library")).icon_name = "user-home-symbolic";
 
             _artist_list = create_artist_list ();
             _artist_stack.add (_artist_list, PageName.ARTIST);
@@ -193,6 +192,7 @@ namespace G4 {
                     sort_btn.set_icon_name (SORT_MODE_ICONS[value]);
                 if (_main_list.get_height () > 0)
                     _main_list.create_factory ();
+                sort_music_store (_main_list.data_store, value);
             }
         }
 
@@ -236,8 +236,8 @@ namespace G4 {
         }
 
         public bool save_if_modified (bool prompt = true, VoidFunc? done = null) {
-            if (_current_list != _main_list) {
-                _main_list.save_if_modified.begin (false, (obj, res) => _main_list.save_if_modified.end (res));
+            if (_app.list_modified) {
+                _app.save_queue_to_file.begin ((obj, res) => _app.save_queue_to_file.end (res));
             }
             if (_current_list.modified) {
                 _current_list.save_if_modified.begin (prompt, (obj, res) => {
@@ -386,7 +386,7 @@ namespace G4 {
                 entry.paintable = _loading_paintable;
                 entry.set_titles (music, _sort_mode);
             });
-            bind_music_list_properties (list, true);
+            bind_music_list_properties (list);
             return list;
         }
 
@@ -645,8 +645,8 @@ namespace G4 {
         private Gtk.Bitset _changing_stacks = new Gtk.Bitset.empty ();
 
         private void on_music_library_changed (bool external) {
-            _main_list.modified |= _app.list_modified;
             if (external) {
+                _main_list.update_store ();
                 _changing_stacks.add_range (StackFlags.FIRST, StackFlags.LAST - StackFlags.FIRST);
                 if (_size_allocated) {
                     update_visible_stack ();

@@ -397,7 +397,6 @@ namespace G4 {
 
                 if (_sort_mode != value) {
                     _sort_mode = value;
-                    sort_music_store ((ListStore) _music_queue, value);
                 }
             }
         }

@@ -224,6 +224,12 @@ msgstr "緊湊播放列表"
 msgid "Grid view for artists/albums"
 msgstr "藝術家/專輯使用網格檢視"
 
+msgid "Show songs on artist pages"
+msgstr "藝術家頁面顯示單曲"
+
+msgid "Switch between songs and albums"
+msgstr "在單曲與專輯檢視間切換"
+
 #: src/gtk/preferences.ui:44
 msgid "Single click to activate item"
 msgstr "單擊啟動項目"

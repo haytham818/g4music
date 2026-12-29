@@ -692,6 +692,23 @@ namespace G4 {
         }
     }
 
+    public class ArtistMusicList : MusicList {
+        private Artist _artist;
+
+        public ArtistMusicList (Application app, Artist artist) {
+            base (app, typeof (Music), artist, false);
+            _artist = artist;
+            _prompt_to_save = false;
+        }
+
+        public override uint update_store () {
+            var musics = new GenericArray<Music> ();
+            _artist.get_sorted_musics (musics);
+            data_store.splice (0, data_store.get_n_items (), (Object[]) musics.data);
+            return musics.length;
+        }
+    }
+
     public class LibraryMusicList : MusicList {
         public LibraryMusicList (Application app) {
             base (app, typeof (Music), null, false);

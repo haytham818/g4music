@@ -307,6 +307,17 @@ namespace G4 {
             p?.set_child (child);
         }
 
+        public void replace_child (Gtk.Widget old_child, Gtk.Widget new_child) {
+            var page = find_page (old_child);
+            if (page == null)
+                return;
+            var p = (!)page;
+            var was_visible = _widget.visible_page == p;
+            p.set_child (new_child);
+            if (was_visible)
+                notify_property ("visible-child");
+        }
+
         private Adw.NavigationPage? find_page (Gtk.Widget child) {
             var pages = _widget.navigation_stack;
             var count = pages.get_n_items ();
@@ -407,6 +418,19 @@ namespace G4 {
 
         public void set_child (Gtk.Widget page, Gtk.Widget? child) {
             (page as Adw.Bin)?.set_child (child);
+        }
+
+        public void replace_child (Gtk.Widget old_child, Gtk.Widget new_child) {
+            for (uint i = 0; i < _widget.pages.get_n_items (); i++) {
+                var bin = (Adw.Bin) ((Gtk.StackPage) (!)_widget.pages.get_item (i)).child;
+                if (bin.child == old_child) {
+                    var was_visible = _widget.visible_child == bin;
+                    bin.child = new_child;
+                    if (was_visible)
+                        notify_property ("visible-child");
+                    return;
+                }
+            }
         }
     }
 #endif

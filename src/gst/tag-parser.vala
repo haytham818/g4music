@@ -417,6 +417,9 @@ namespace G4 {
                     case 0x70657266u: // perf
                         parse_mp4_string_value (data, Gst.Tags.ARTIST, tags);
                         break;
+                    case 0x61415254u: // aART
+                        parse_mp4_string_value (data, Gst.Tags.ALBUM_ARTIST, tags);
+                        break;
                     case 0xa9616c62u: // _alb
                     case 0x616c626du: // albm
                         parse_mp4_string_value (data, Gst.Tags.ALBUM, tags);

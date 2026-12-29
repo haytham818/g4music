@@ -83,7 +83,7 @@ namespace G4 {
         public Artist (Music music, string artist_name) {
             base.titled (artist_name, music.uri);
             base.artist = artist_name;
-            base.album_artist = music.album_artist;
+            base.album_artist = "";
             base._artist_key = artist_name.collate_key_for_filename ();
             base.date = music.date;
             base.uri = music.uri;
@@ -303,15 +303,16 @@ namespace G4 {
             }
             var added = album.add_music (music);
 
-            unowned var artist_name = music.artist_name;
-            Artist artist;
-            lock (_artists) {
-                if (!_artists.lookup_extended (artist_name, out key, out artist)) {
-                    artist = new Artist (music, artist_name);
-                    _artists[artist_name] = artist;
+            foreach (var artist_name in music.get_individual_artists ()) {
+                Artist artist;
+                lock (_artists) {
+                    if (!_artists.lookup_extended (artist_name, out key, out artist)) {
+                        artist = new Artist (music, artist_name);
+                        _artists[artist.artist] = artist;
+                    }
                 }
+                added |= artist.add_music (music);
             }
-            added |= artist.add_music (music);
             return added;
         }
 
@@ -404,16 +405,8 @@ namespace G4 {
                 }
             }
 
-            unowned var artist_name = music.artist_name;
             lock (_artists) {
-                var artist = _artists[artist_name];
-                if (artist is Artist) {
-                    artist.remove_music (music);
-                    if (artist.length == 0)
-                        _artists.remove (artist_name);
-                } else {
-                    _artists.foreach_remove ((name, artist) => artist.remove_music (music) && artist.length == 0);
-                }
+                _artists.foreach_remove ((name, artist) => artist.remove_music (music) && artist.length == 0);
             }
         }
 

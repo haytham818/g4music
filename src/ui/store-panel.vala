@@ -628,8 +628,15 @@ namespace G4 {
             if (_current_list.playable) {
                 _current_list.current_node = music;
             } else if (_current_list.item_type == typeof (Artist)) {
-                var artist_name = music?.artist_name ?? "";
-                _current_list.current_node = _library.get_artist (artist_name);
+                Artist? artist = null;
+                if (music != null) {
+                    foreach (var artist_name in ((!)music).get_individual_artists ()) {
+                        artist = _library.get_artist (artist_name);
+                        if (artist != null)
+                            break;
+                    }
+                }
+                _current_list.current_node = artist;
             } else if (_current_list.item_type == typeof (Album)) {
                 var album = music?.album_key ?? "";
                 var artist = _current_list.music_node as Artist;

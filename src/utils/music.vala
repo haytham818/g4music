@@ -90,11 +90,23 @@ namespace G4 {
                 album = (!)al;
                 changed = true;
             }
-            if (tags.peek_string_index (Gst.Tags.ARTIST, 0, out ar)
-                    && ar != null && strcmp (artist, ar) != 0) {
-                artist = (!)ar;
-                _artist_key = artist.collate_key_for_filename ();
-                changed = true;
+            var artist_size = tags.get_tag_size (Gst.Tags.ARTIST);
+            var joined_artist = new StringBuilder ();
+            for (int i = 0; i < artist_size; i++) {
+                if (tags.peek_string_index (Gst.Tags.ARTIST, i, out ar)
+                        && ar != null && ((!)ar).length > 0) {
+                    if (joined_artist.len > 0)
+                        joined_artist.append ("; ");
+                    joined_artist.append ((!)ar);
+                }
+            }
+            if (joined_artist.len > 0) {
+                var new_artist = joined_artist.str;
+                if (strcmp (artist, new_artist) != 0) {
+                    artist = new_artist;
+                    _artist_key = artist.collate_key_for_filename ();
+                    changed = true;
+                }
             }
             if (tags.peek_string_index (Gst.Tags.TITLE, 0, out ti)
                     && ti != null && strcmp (title, ti) != 0) {
@@ -149,6 +161,18 @@ namespace G4 {
 
         public bool has_unknown () {
             return title.length == 0 || artist == UNKNOWN_ARTIST || album == UNKNOWN_ALBUM;
+        }
+
+        public GenericArray<string> get_individual_artists () {
+            var names = split_artist_names (artist);
+            if (names.length == 0 || (names.length == 1 && names[0] == UNKNOWN_ARTIST)) {
+                var from_aa = split_artist_names (album_artist);
+                if (from_aa.length > 0)
+                    return from_aa;
+            }
+            if (names.length == 0)
+                names.add (UNKNOWN_ARTIST);
+            return names;
         }
 
         public Music.deserialize (DataInputBytes dis) throws IOError {
@@ -327,6 +351,50 @@ namespace G4 {
                 arr[i]._order = i;
             }
         }
+    }
+
+    public GenericArray<string> split_artist_names (string artist) {
+        var names = new GenericArray<string> ();
+        var normalized = artist.replace ("；", ";").replace ("，", ",").strip ();
+        if (normalized.length == 0)
+            return names;
+
+        var seen = new GenericSet<string> (str_hash, str_equal);
+        var has_semicolon = normalized.contains (";");
+        var len = normalized.length;
+        var start = 0;
+        for (int i = 0; i < len; i++) {
+            var c = normalized[i];
+            bool delimiter = false;
+            if (has_semicolon) {
+                delimiter = c == ';';
+            } else if (c == '/' || c == ',') {
+                delimiter = true;
+            } else if (c == '&') {
+                var prev_char = i > 0 ? normalized[i - 1] : 0;
+                var next_char = i + 1 < len ? normalized[i + 1] : 0;
+                delimiter = (prev_char != ' ' && prev_char != '\t')
+                    || (next_char != ' ' && next_char != '\t');
+            }
+            if (delimiter) {
+                var token = normalized.substring (start, i - start).strip ();
+                if (token.length > 0 && !seen.contains (token)) {
+                    seen.add (token);
+                    names.add (token);
+                }
+                start = i + 1;
+            }
+        }
+
+        var token = normalized.substring (start, len - start).strip ();
+        if (token.length > 0 && !seen.contains (token)) {
+            seen.add (token);
+            names.add (token);
+        }
+        if (names.length == 0) {
+            names.add (normalized);
+        }
+        return names;
     }
 
     public bool is_music_type (string content_type) {

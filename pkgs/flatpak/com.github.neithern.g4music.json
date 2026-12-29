@@ -12,7 +12,8 @@
         "--socket=pulseaudio",
         "--socket=wayland",
         "--filesystem=xdg-music",
-        "--talk-name=org.gtk.vfs.*"
+        "--talk-name=org.gtk.vfs.*",
+        "--talk-name=org.freedesktop.secrets"
     ],
     "cleanup": [
         "/include",

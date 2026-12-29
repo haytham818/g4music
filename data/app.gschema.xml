@@ -126,5 +126,35 @@
     <key name="volume" type="d">
       <default>1</default>
     </key>
+    <key name="stats-tracking" type="b">
+      <default>true</default>
+      <summary>Record listening history</summary>
+      <description>Record played tracks and listening time for the Statistics page.</description>
+    </key>
+    <key name="stats-range" type="s">
+      <default>'30d'</default>
+      <summary>Statistics time range</summary>
+      <description>Selected time range for the Statistics page.</description>
+    </key>
+    <key name="lastfm-enabled" type="b">
+      <default>true</default>
+      <summary>Enable Last.fm scrobbling</summary>
+      <description>Send played tracks to Last.fm when connected.</description>
+    </key>
+    <key name="lastfm-now-playing" type="b">
+      <default>true</default>
+      <summary>Send Last.fm Now Playing</summary>
+      <description>Update your Last.fm Now Playing status while a track plays.</description>
+    </key>
+    <key name="listenbrainz-enabled" type="b">
+      <default>true</default>
+      <summary>Enable ListenBrainz scrobbling</summary>
+      <description>Send played tracks to ListenBrainz when connected.</description>
+    </key>
+    <key name="listenbrainz-now-playing" type="b">
+      <default>true</default>
+      <summary>Send ListenBrainz Now Playing</summary>
+      <description>Update your ListenBrainz Now Playing status while a track plays.</description>
+    </key>
   </schema>
 </schemalist>

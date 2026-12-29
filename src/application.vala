@@ -25,6 +25,7 @@ namespace G4 {
         private GstPlayer _player = new GstPlayer ();
         private Settings _settings;
         private LyricsManager _lyrics;
+        private ListeningManager _listening;
         private uint _sort_mode = SortMode.TITLE;
         private uint _play_mode = PlayMode.ORDER;
         private ShuffleOrder _shuffle = new ShuffleOrder ();
@@ -45,6 +46,7 @@ namespace G4 {
         public signal void play_mode_changed (uint mode);
         public signal void play_order_changed ();
         public signal void thumbnail_changed (Music music, Gdk.Paintable paintable);
+        public signal void track_ended ();
 
         public Application () {
             Object (application_id: Config.APP_ID, flags: ApplicationFlags.HANDLES_OPEN);
@@ -96,6 +98,7 @@ namespace G4 {
             settings.bind ("volume", _player, "volume", SettingsBindFlags.DEFAULT);
 
             _lyrics = new LyricsManager (this);
+            _listening = new ListeningManager (this);
 
             _tray = new TrayIcon (application_id, name, application_id);
             var tray = (!) _tray;
@@ -197,6 +200,7 @@ namespace G4 {
         }
 
         public override void shutdown () {
+            _listening.flush ();
             _actions = null;
             _loader.save_tag_cache ();
             delete_cover_tmp_file_async.begin ((obj, res) => delete_cover_tmp_file_async.end (res));
@@ -361,6 +365,12 @@ namespace G4 {
         public LyricsManager lyrics {
             get {
                 return _lyrics;
+            }
+        }
+
+        public ListeningManager listening {
+            get {
+                return _listening;
             }
         }
 
@@ -752,6 +762,7 @@ namespace G4 {
         }
 
         private void on_stream_end (int next_index) {
+            track_ended ();
             if (_play_mode == PlayMode.SINGLE) {
                 _player.seek (0);
                 _player.play ();

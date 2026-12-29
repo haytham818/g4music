@@ -50,12 +50,16 @@ endif
 
 libm_dep = c_compiler.find_library('m', required: false)
 posix_dep = vala_compiler.find_library('posix', required: false)
+sqlite3_dep = dependency('sqlite3')
+libsecret_dep = dependency('libsecret-1')
 
 dependencies = [
   dependency('gstreamer-1.0'),
   dependency('gstreamer-tag-1.0'),
   dependency('libsoup-3.0'),
   dependency('json-glib-1.0'),
+  sqlite3_dep,
+  libsecret_dep,
   adw_dep,
   libm_dep,
   posix_dep,
@@ -70,6 +74,7 @@ endif
 subdir('data')
 subdir('po')
 subdir('src')
+subdir('tests')
 
 gnome.post_install(
   glib_compile_schemas: true,

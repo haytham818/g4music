@@ -43,6 +43,7 @@ namespace G4 {
         public signal void music_library_changed (bool external);
         public signal void playlist_added (Playlist playlist);
         public signal void play_mode_changed (uint mode);
+        public signal void play_order_changed ();
         public signal void thumbnail_changed (Music music, Gdk.Paintable paintable);
 
         public Application () {
@@ -530,6 +531,18 @@ namespace G4 {
             _player.play ();
         }
 
+        public void play_queue_item (int index) {
+            var count = (int) _current_list.get_n_items ();
+            if (index < 0 || index >= count || index == _current_index)
+                return;
+            if (_play_mode == PlayMode.SHUFFLE) {
+                _shuffle.remember (_current_index);
+                _shuffle.remove (index);
+                consume_override (index);
+            }
+            current_item = index;
+        }
+
         private void advance_shuffle (int index = -1) {
             var count = (int) _current_list.get_n_items ();
             var next = index;
@@ -931,6 +944,90 @@ namespace G4 {
             lock (_next_uri) {
                 _next_uri.assign (next_music?.uri ?? "");
                 _next_index = next_index;
+            }
+            play_order_changed ();
+        }
+
+        //  Play order shown by the playlist page: starts from the current track
+        //  and follows the actual playback sequence for the current mode.
+        public GenericArray<Music> get_play_order () {
+            var musics = new GenericArray<Music> ();
+            var count = (int) _current_list.get_n_items ();
+            if (_play_mode == PlayMode.SINGLE) {
+                if (_current_music != null)
+                    musics.add ((!)_current_music);
+            } else if (_play_mode == PlayMode.SHUFFLE) {
+                Music? current = null;
+                if (_current_index >= 0 && _current_index < count)
+                    current = _current_list.get_item ((uint) _current_index) as Music;
+                if (current == null)
+                    current = _current_music;
+                if (current != null) {
+                    musics.add ((!)current);
+                    append_shuffle_upcoming (musics, count);
+                }
+            } else if (count > 0) {
+                var start = _current_index >= 0 && _current_index < count ? _current_index : 0;
+                for (var i = 0; i < count; i++) {
+                    var music = _current_list.get_item ((uint) ((start + i) % count)) as Music;
+                    if (music != null)
+                        musics.add ((!)music);
+                }
+            }
+            return musics;
+        }
+
+        private int preview_override_index (GenericArray<string> overrides, int count) {
+            while (overrides.length > 0) {
+                var uri = overrides[0];
+                var found = -1;
+                for (var i = 0; i < count; i++) {
+                    var music = (Music) _current_list.get_item ((uint) i);
+                    if (music.uri == uri) {
+                        found = i;
+                        break;
+                    }
+                }
+                if (found >= 0)
+                    return found;
+                overrides.remove_index (0);
+            }
+            return -1;
+        }
+
+        private void append_shuffle_upcoming (GenericArray<Music> musics, int count) {
+            if (_current_index < 0 || _current_index >= count)
+                return;
+            var overrides = new GenericArray<string> ();
+            foreach (var uri in _next_overrides)
+                overrides.add (uri);
+            var shuffle = _shuffle.clone ();
+            var current = _current_index;
+            var next = _next_index;
+            if (next < 0 || next >= count) {
+                next = preview_override_index (overrides, count);
+                if (next < 0)
+                    next = shuffle.next (count, current);
+            }
+            for (var i = 0; i < count - 1; i++) {
+                if (next < 0 || next >= count)
+                    break;
+                var item = _current_list.get_item ((uint) next) as Music;
+                if (item == null)
+                    break;
+                var music = (!)item;
+                musics.add (music);
+                //  Mirror advance_shuffle: consume override, remove from pool, remember.
+                if (overrides.length > 0 && music.uri == overrides[0])
+                    overrides.remove_index (0);
+                shuffle.remove (next);
+                current = next;
+                next = preview_override_index (overrides, count);
+                if (next < 0) {
+                    if (shuffle.exhausted (count))
+                        break;
+                    next = shuffle.next (count, current);
+                }
             }
         }
     }

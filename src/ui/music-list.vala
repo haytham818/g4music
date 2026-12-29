@@ -12,6 +12,7 @@ namespace G4 {
         private bool _compact_list = false;
         private Music? _current_node = null;
         private ListStore _data_store = new ListStore (typeof (Music));
+        private GLib.ListModel? _view_model = null;
         private bool _editable = false;
         private Gtk.FilterListModel _filter_model = new Gtk.FilterListModel (null, null);
         private bool _grid_mode = false;
@@ -100,8 +101,17 @@ namespace G4 {
             }
             set {
                 _data_store = value;
-                _filter_model.model = value;
+                if (_view_model == null)
+                    _filter_model.model = value;
             }
+        }
+
+        protected void set_view_model (GLib.ListModel? model) {
+            _view_model = model;
+            if (model != null)
+                _filter_model.model = (!)model;
+            else
+                _filter_model.model = _data_store;
         }
 
         public int dropping_item {
@@ -682,8 +692,8 @@ namespace G4 {
         }
     }
 
-    public class MainMusicList : MusicList {
-        public MainMusicList (Application app) {
+    public class LibraryMusicList : MusicList {
+        public LibraryMusicList (Application app) {
             base (app, typeof (Music), null, false);
             _prompt_to_save = false;
         }
@@ -695,6 +705,49 @@ namespace G4 {
             sort_music_array (musics, _app.sort_mode);
             data_store.splice (0, data_store.get_n_items (), (Object[]) musics.data);
             return musics.length;
+        }
+    }
+
+    public class QueueMusicList : MusicList {
+        private ListStore _view_store = new ListStore (typeof (Music));
+
+        public QueueMusicList (Application app) {
+            base (app, typeof (Music), null, true);
+            _has_add_to_queque = false;
+            _prompt_to_save = false;
+            data_store = app.music_queue;
+            set_view_model (_view_store);
+            _app.play_order_changed.connect (refresh);
+            refresh ();
+        }
+
+        public override async Result save_if_modified (bool prompt = true) {
+            if (_modified) {
+                var ret = yield _app.save_queue_to_file ();
+                if (ret)
+                    modified = false;
+                return ret ? Result.OK : Result.FAILED;
+            }
+            return Result.OK;
+        }
+
+        private void refresh () {
+            var order = _app.get_play_order ();
+            var count = _view_store.get_n_items ();
+            var same = count == order.length;
+            if (same) {
+                for (var i = 0; i < count; i++) {
+                    if (_view_store.get_item ((uint) i) != order[i]) {
+                        same = false;
+                        break;
+                    }
+                }
+            }
+            if (same)
+                return;
+            _view_store.splice (0, count, (Object[]) order.data);
+            if (get_mapped ())
+                set_to_current_item (true);
         }
     }
 

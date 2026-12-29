@@ -57,8 +57,8 @@ namespace G4 {
         private MusicList _album_list;
         private MusicList _artist_list;
         private MusicList _current_list;
-        private MainMusicList _main_list;
-        private MusicList _playlist_list;
+        private LibraryMusicList _library_list;
+        private QueueMusicList _queue_list;
         private MusicLibrary _library;
         private string? _library_uri = null;
         private Gdk.Paintable _loading_paintable;
@@ -83,10 +83,10 @@ namespace G4 {
             search_bar.key_capture_widget = win.content;
             search_entry.search_changed.connect (on_search_text_changed);
 
-            _main_list = create_main_music_list ();
-            _main_list.update_store ();
-            _current_list = _main_list;
-            stack_view.add_titled (_main_list, PageName.PLAYING, _("Library")).icon_name = "user-home-symbolic";
+            _library_list = create_library_music_list ();
+            _library_list.update_store ();
+            _current_list = _library_list;
+            stack_view.add_titled (_library_list, PageName.PLAYING, _("Library")).icon_name = "user-home-symbolic";
 
             _artist_list = create_artist_list ();
             _artist_stack.add (_artist_list, PageName.ARTIST);
@@ -98,8 +98,8 @@ namespace G4 {
             _album_stack.bind_property ("visible-child", this, "visible-child");
             stack_view.add_titled (_album_stack.widget, PageName.ALBUM, _("Albums")).icon_name = "drive-multidisk-symbolic";
 
-            _playlist_list = create_playlist_list ();
-            _playlist_stack.add (_playlist_list, PageName.PLAYLIST);
+            _queue_list = create_queue_music_list ();
+            _playlist_stack.add (_queue_list, PageName.PLAYLIST);
             _playlist_stack.bind_property ("visible-child", this, "visible-child");
             stack_view.add_titled (_playlist_stack.widget, PageName.PLAYLIST, _("Playlists")).icon_name = "view-list-symbolic";
 
@@ -190,9 +190,9 @@ namespace G4 {
                 _sort_mode = value;
                 if (value < SORT_MODE_ICONS.length)
                     sort_btn.set_icon_name (SORT_MODE_ICONS[value]);
-                if (_main_list.get_height () > 0)
-                    _main_list.create_factory ();
-                sort_music_store (_main_list.data_store, value);
+                if (_library_list.get_height () > 0)
+                    _library_list.create_factory ();
+                sort_music_store (_library_list.data_store, value);
             }
         }
 
@@ -211,7 +211,7 @@ namespace G4 {
                 if (value is MusicList) {
                     var list = _current_list = (MusicList) value;
                     indicator.visible = _current_list.modified;
-                    sort_btn.visible = _current_list == _main_list;
+                    sort_btn.visible = _current_list == _library_list;
                     _search_mode = SearchMode.ANY;
                     on_search_btn_toggled ();
 
@@ -236,8 +236,10 @@ namespace G4 {
         }
 
         public bool save_if_modified (bool prompt = true, VoidFunc? done = null) {
-            if (_app.list_modified) {
-                _app.save_queue_to_file.begin ((obj, res) => _app.save_queue_to_file.end (res));
+            if (_app.list_modified)
+                _queue_list.modified = true;
+            if (_current_list != _queue_list) {
+                _queue_list.save_if_modified.begin (false, (obj, res) => _queue_list.save_if_modified.end (res));
             }
             if (_current_list.modified) {
                 _current_list.save_if_modified.begin (prompt, (obj, res) => {
@@ -269,7 +271,7 @@ namespace G4 {
                     stack_view.visible_child = _artist_stack.widget;
                     break;
                 case SearchMode.TITLE:
-                    stack_view.visible_child = _main_list;
+                    stack_view.visible_child = _library_list;
                     break;
             }
 
@@ -377,8 +379,8 @@ namespace G4 {
             return list;
         }
 
-        private MainMusicList create_main_music_list () {
-            var list = new MainMusicList (_app);
+        private LibraryMusicList create_library_music_list () {
+            var list = new LibraryMusicList (_app);
             list.item_activated.connect ((position, obj) => play_current_list ((int) position));
             list.item_binded.connect ((item) => {
                 var entry = (MusicEntry) item.child;
@@ -390,17 +392,16 @@ namespace G4 {
             return list;
         }
 
-        private MusicList create_playlist_list () {
-            var list = new MusicList (_app, typeof (Playlist));
-            list.item_activated.connect ((position, obj) => create_stack_page (null, obj as Playlist));
+        private QueueMusicList create_queue_music_list () {
+            var list = new QueueMusicList (_app);
+            list.item_activated.connect ((position, obj) => play_current_list ((int) position, obj));
             list.item_binded.connect ((item) => {
-                var cell = (MusicWidget) item.child;
-                var playlist = (Playlist) item.item;
-                cell.music = playlist;
-                cell.paintable = _loading_paintable;
-                cell.title = playlist.title;
+                var entry = (MusicEntry) item.child;
+                var music = (Music) item.item;
+                entry.paintable = _loading_paintable;
+                entry.set_titles (music, _sort_mode);
             });
-            bind_music_list_properties (list);
+            bind_music_list_properties (list, true);
             return list;
         }
 
@@ -513,8 +514,6 @@ namespace G4 {
                 open_page ((!)_library_uri);
                 if (!_library.empty) {
                     _library_uri = null;
-                    if (_current_list.playable)
-                        _album_key_of_list = _current_list.music_node?.album_key;
                     set_to_current_music ();
                 }
             }
@@ -530,7 +529,6 @@ namespace G4 {
             }
             var uri = build_library_uri_from_sa (paths.data);
             _app.settings.set_string ("library-uri", uri);
-            _album_key_of_list = _current_list.music_node?.album_key;
         }
 
         public bool open_page (string uri, bool play_now = false, bool shuffle = false) {
@@ -564,7 +562,8 @@ namespace G4 {
                         album = _library.get_playlist ((!)pl);
                     }
                     if (album != null && stack.get_child_by_name (((!)album).album_key) == null) {
-                        if ((stack.visible_child as MusicList)?.playable ?? false)
+                        var visible = stack.visible_child;
+                        if (visible != _queue_list && ((visible as MusicList)?.playable ?? false))
                             stack.pop ();
                         create_stack_page (artist, album);
                     }
@@ -587,7 +586,7 @@ namespace G4 {
 
         public int open_next_playable_page () {
             var stk = get_current_stack ();
-            if (stk != null && !_updating_store) {
+            if (stk != null && !_updating_store && _current_list != _queue_list) {
                 var stack = (!)stk;
                 if (_current_list.music_node is Playlist) {
                     pop_page_without_animation (stack);
@@ -616,9 +615,12 @@ namespace G4 {
         }
 
         public void open_playing_page () {
-            if (stack_view.visible_child != _main_list)
-                stack_view.visible_child = _main_list;
-            else
+            var on_queue = stack_view.visible_child == _playlist_stack.widget && _current_list == _queue_list;
+            if (_playlist_stack.visible_child != _queue_list)
+                _playlist_stack.visible_child = _queue_list;
+            if (stack_view.visible_child != _playlist_stack.widget)
+                stack_view.visible_child = _playlist_stack.widget;
+            if (on_queue)
                 set_to_current_music ();
         }
 
@@ -632,9 +634,6 @@ namespace G4 {
                 var album = music?.album_key ?? "";
                 var artist = _current_list.music_node as Artist;
                 _current_list.current_node = artist != null ? ((!)artist)[album] : _library.get_album (album);
-            } else if (_current_list.item_type == typeof (Playlist)) {
-                if (_album_key_of_list != null)
-                    _current_list.current_node = _library.get_playlist ((!)_album_key_of_list);
             }
             _mini_bar.title = music?.title ?? "";
 
@@ -645,8 +644,9 @@ namespace G4 {
         private Gtk.Bitset _changing_stacks = new Gtk.Bitset.empty ();
 
         private void on_music_library_changed (bool external) {
+            _queue_list.modified |= _app.list_modified;
             if (external) {
-                _main_list.update_store ();
+                _library_list.update_store ();
                 _changing_stacks.add_range (StackFlags.FIRST, StackFlags.LAST - StackFlags.FIRST);
                 if (_size_allocated) {
                     update_visible_stack ();
@@ -656,17 +656,18 @@ namespace G4 {
         }
 
         private void on_playlist_added (Playlist playlist) {
-            var list = _playlist_stack.visible_child as MusicList;
-            var node = list?.music_node;
-            if (strcmp (playlist.list_uri, (node as Playlist)?.list_uri) == 0) {
-                playlist.overwrite_to (((!)list).data_store);
+            var children = _playlist_stack.get_children ();
+            for (var i = 0; i < children.length; i++) {
+                var list = children[i] as MusicList;
+                if (list == null)
+                    continue;
+                var node = ((!)list).music_node;
+                if (node != null && node is Playlist) {
+                    var pl = (Playlist) node;
+                    if (strcmp (playlist.list_uri, pl.list_uri) == 0)
+                        playlist.overwrite_to (((!)list).data_store);
+                }
             }
-
-            var arr = new GenericArray<Music> (1);
-            arr.add (playlist);
-            uint position = -1;
-            merge_items_to_store (_playlist_list.data_store, arr, ref position);
-            sort_music_store (_playlist_list.data_store, SortMode.TITLE);
         }
 
         private void on_search_btn_toggled () {
@@ -718,11 +719,19 @@ namespace G4 {
             _current_list.update_item_cover (music, paintable);
         }
 
-        private string? _album_key_of_list = null;
-
-        private void play_current_list (int index = 0) {
-            if (_app.current_list == _current_list.filter_model) {
-                _app.current_item = index;
+        private void play_current_list (int index = 0, Object? obj = null) {
+            if (_current_list == _queue_list) {
+                var music = obj as Music;
+                if (music != null) {
+                    var model = _app.current_list;
+                    var count = (int) model.get_n_items ();
+                    for (var i = 0; i < count; i++) {
+                        if (model.get_item ((uint) i) == music) {
+                            _app.play_queue_item (i);
+                            break;
+                        }
+                    }
+                }
             } else if (_current_list.playable) {
                 var playlist = _current_list.get_as_playlist ();
                 _app.current_item = _app.insert_after_current (playlist) + index;
@@ -730,8 +739,6 @@ namespace G4 {
             if (!_app.player.playing) {
                 _app.player.play ();
             }
-
-            _album_key_of_list = _current_list.music_node?.album_key;
         }
 
         private void pop_page_without_animation (Stack stack) {
@@ -766,9 +773,6 @@ namespace G4 {
                 _library.overwrite_artists_to (_artist_list.data_store);
             } else if (child == _playlist_stack.widget && _changing_stacks.remove (StackFlags.PLAYLISTS)) {
                 update_stack_pages (_playlist_stack);
-                var text = _("No playlist found in %s").printf (get_display_name (_app.music_folder));
-                _library.overwrite_playlists_to (_playlist_list.data_store);
-                _playlist_list.set_empty_text (text);
             }
             _updating_store = false;
         }

@@ -15,6 +15,23 @@ namespace G4 {
             _history_length = 0;
         }
 
+        public ShuffleOrder clone () {
+            var copy = new ShuffleOrder ();
+            copy._size = _size;
+            copy._pool = new int[_pool_length];
+            for (var i = 0; i < _pool_length; i++)
+                copy._pool[i] = _pool[i];
+            copy._pool_length = _pool_length;
+            copy._history_length = _history_length;
+            for (var i = 0; i < _history_length; i++)
+                copy._history[i] = _history[i];
+            return copy;
+        }
+
+        public bool exhausted (int size) {
+            return _size == size && _pool_length == 0;
+        }
+
         public int next (int size, int current) {
             if (size <= 0)
                 return -1;

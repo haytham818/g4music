@@ -215,16 +215,20 @@ namespace G4 {
         private PreferencesWindow? _pref_window = null;
 
         private void show_preferences () {
-            var win = _pref_window ?? new PreferencesWindow (_app);
-            _pref_window = win;
-            win.destroy_with_parent = true;
-            win.modal = false;
-            win.transient_for = _app.active_window;
-            win.close_request.connect (() => {
-                _pref_window = null;
-                return false;
-            });
-            win.present ();
+            var win = _pref_window;
+            if (win == null) {
+                var created = new PreferencesWindow (_app);
+                win = created;
+                _pref_window = created;
+                created.destroy_with_parent = true;
+                created.modal = false;
+                created.transient_for = _app.active_window;
+                created.close_request.connect (() => {
+                    _pref_window = null;
+                    return false;
+                });
+            }
+            ((!)win).present ();
         }
 
         private void sort_by (SimpleAction action, Variant? state) {

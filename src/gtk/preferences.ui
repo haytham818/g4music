@@ -262,6 +262,403 @@
             </child>
           </object>
         </child>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">Local Listening History</property>
+            <child>
+              <object class="AdwActionRow">
+                <property name="icon-name">document-open-recent-symbolic</property>
+                <property name="title" translatable="yes">Record Listening History</property>
+                <property name="subtitle" translatable="yes">Stored only on this device. A play counts after 30 seconds once half the track or 4 minutes has played, whichever comes first. Past plays are not imported.</property>
+                <property name="subtitle-lines">3</property>
+                <property name="activatable_widget">stats_tracking_btn</property>
+                <child>
+                  <object class="GtkSwitch" id="stats_tracking_btn">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="clear_history_row">
+                <property name="icon-name">user-trash-symbolic</property>
+                <property name="title" translatable="yes">Clear Listening History</property>
+                <property name="subtitle" translatable="yes">Deletes local listening records. Last.fm scrobbles waiting to be sent are not affected.</property>
+                <property name="subtitle-lines">2</property>
+                <child>
+                  <object class="GtkButton" id="clear_history_btn">
+                    <property name="label" translatable="yes">Clear…</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">Last.fm Scrobbling</property>
+            <child>
+              <object class="AdwActionRow" id="lastfm_account_row">
+                <property name="icon-name">network-server-symbolic</property>
+                <property name="title" translatable="yes">Account</property>
+                <property name="subtitle" translatable="yes">Not connected</property>
+                <property name="subtitle-lines">2</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="lastfm_enable_row">
+                <property name="icon-name">media-playlist-repeat-symbolic</property>
+                <property name="title" translatable="yes">Enable Scrobbling</property>
+                <property name="subtitle" translatable="yes">Connect Last.fm first.</property>
+                <property name="activatable_widget">lastfm_enabled_btn</property>
+                <child>
+                  <object class="GtkSwitch" id="lastfm_enabled_btn">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="lastfm_now_playing_row">
+                <property name="icon-name">media-playback-start-symbolic</property>
+                <property name="title" translatable="yes">Send Now Playing</property>
+                <property name="subtitle" translatable="yes">Show the current track on your Last.fm profile while it plays.</property>
+                <property name="activatable_widget">lastfm_now_playing_btn</property>
+                <child>
+                  <object class="GtkSwitch" id="lastfm_now_playing_btn">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="lastfm_queue_row">
+                <property name="icon-name">folder-download-symbolic</property>
+                <property name="title" translatable="yes">Scrobble Queue</property>
+                <property name="subtitle" translatable="yes">Pending: 0 tracks</property>
+                <property name="subtitle-lines">2</property>
+                <child>
+                  <object class="GtkButton" id="lastfm_retry_btn">
+                    <property name="label" translatable="yes">Retry Now</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="lastfm_clear_queue_row">
+                <property name="icon-name">user-trash-symbolic</property>
+                <property name="title" translatable="yes">Clear Scrobble Queue</property>
+                <property name="subtitle" translatable="yes">Removes scrobbles waiting to be sent to Last.fm.</property>
+                <child>
+                  <object class="GtkButton" id="lastfm_clear_queue_btn">
+                    <property name="label" translatable="yes">Clear…</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="lastfm_connection_row">
+                <property name="icon-name">network-transmit-receive-symbolic</property>
+                <property name="title" translatable="yes">Connection</property>
+                <property name="subtitle" translatable="yes">Last.fm uses your own API key and a browser sign-in.</property>
+                <property name="subtitle-lines">2</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">6</property>
+                    <property name="valign">center</property>
+                    <child>
+                      <object class="GtkButton" id="lastfm_revoke_btn">
+                        <property name="label" translatable="yes">Revoke on Last.fm</property>
+                        <property name="valign">center</property>
+                        <style>
+                          <class name="flat"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="lastfm_connect_btn">
+                        <property name="label" translatable="yes">Connect Last.fm</property>
+                        <property name="valign">center</property>
+                        <style>
+                          <class name="suggested-action"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwExpanderRow" id="lastfm_api_expander">
+                <property name="icon-name">dialog-password-symbolic</property>
+                <property name="title" translatable="yes">API Credentials</property>
+                <property name="subtitle" translatable="yes">Use your own Last.fm API key and shared secret.</property>
+                <property name="expanded">false</property>
+                <child>
+                  <object class="AdwActionRow" id="lastfm_api_help_row">
+                    <property name="title" translatable="yes">Personal API key required</property>
+                    <property name="subtitle" translatable="yes">Last.fm requires your own API key. Creating a new API key currently requires Last.fm Pro; scrobbling itself does not. The shared secret is stored in the system keyring, never in app settings.</property>
+                    <property name="subtitle-lines">8</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkListBoxRow">
+                    <property name="activatable">false</property>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="orientation">horizontal</property>
+                        <property name="spacing">6</property>
+                        <property name="margin-top">6</property>
+                        <property name="margin-bottom">6</property>
+                        <property name="margin-start">12</property>
+                        <property name="margin-end">12</property>
+                        <child>
+                          <object class="GtkButton" id="lastfm_open_api_btn">
+                            <property name="label" translatable="yes">Open Last.fm API Accounts</property>
+                            <property name="valign">center</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwEntryRow" id="lastfm_api_key_row">
+                    <property name="title" translatable="yes">API Key</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwPasswordEntryRow" id="lastfm_api_secret_row">
+                    <property name="title" translatable="yes">Shared Secret</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="lastfm_callback_row">
+                    <property name="title" translatable="yes">Callback URL</property>
+                    <property name="subtitle" translatable="yes"></property>
+                    <property name="subtitle-selectable">true</property>
+                    <child>
+                      <object class="GtkButton" id="lastfm_copy_callback_btn">
+                        <property name="label" translatable="yes">Copy</property>
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow">
+                    <property name="title" translatable="yes">Automatic browser sign-in</property>
+                    <property name="subtitle" translatable="yes">Set this Callback URL in your Last.fm API account for automatic browser sign-in. If you leave it unset or the port is busy, you can still finish with the button below.</property>
+                    <property name="subtitle-lines">3</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="lastfm_save_row">
+                    <property name="title" translatable="yes">Save credentials</property>
+                    <property name="subtitle" translatable="yes">Enter the shared secret again when saving. It is never shown again.</property>
+                    <property name="subtitle-lines">2</property>
+                    <child>
+                      <object class="GtkButton" id="lastfm_save_btn">
+                        <property name="label" translatable="yes">Save Credentials</property>
+                        <property name="valign">center</property>
+                        <style>
+                          <class name="suggested-action"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">ListenBrainz</property>
+            <child>
+              <object class="AdwActionRow">
+                <property name="icon-name">folder-remote-symbolic</property>
+                <property name="title" translatable="yes">Free, no Pro subscription or API key</property>
+                <property name="subtitle" translatable="yes">ListenBrainz is free and needs no Pro subscription or API key. Create a free account at listenbrainz.org, copy your personal User Token from Settings, and paste it below. Token is stored in your system keyring.</property>
+                <property name="subtitle-lines">8</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkListBoxRow">
+                <property name="activatable">false</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">horizontal</property>
+                    <property name="spacing">6</property>
+                    <property name="margin-top">6</property>
+                    <property name="margin-bottom">6</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-end">12</property>
+                    <child>
+                      <object class="GtkButton" id="listenbrainz_open_settings_btn">
+                        <property name="label" translatable="yes">Open ListenBrainz Token Settings</property>
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="listenbrainz_create_account_btn">
+                        <property name="label" translatable="yes">Create Free Account</property>
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="listenbrainz_account_row">
+                <property name="icon-name">network-server-symbolic</property>
+                <property name="title" translatable="yes">Account</property>
+                <property name="subtitle" translatable="yes">Not connected</property>
+                <property name="subtitle-lines">2</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwExpanderRow" id="listenbrainz_token_expander">
+                <property name="icon-name">dialog-password-symbolic</property>
+                <property name="title" translatable="yes">Connect with Token</property>
+                <property name="subtitle" translatable="yes">Paste your personal ListenBrainz User Token below.</property>
+                <property name="expanded">true</property>
+                <child>
+                  <object class="AdwPasswordEntryRow" id="listenbrainz_token_row">
+                    <property name="title" translatable="yes">User Token</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="listenbrainz_connect_row">
+                    <property name="title" translatable="yes">Connect</property>
+                    <property name="subtitle" translatable="yes">Verifies the token and fetches your ListenBrainz username.</property>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="spacing">8</property>
+                        <property name="valign">center</property>
+                        <child>
+                          <object class="GtkSpinner" id="listenbrainz_spinner">
+                            <property name="width-request">16</property>
+                            <property name="height-request">16</property>
+                            <property name="visible">false</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="listenbrainz_connect_btn">
+                            <property name="label" translatable="yes">Save Token &amp; Connect</property>
+                            <property name="valign">center</property>
+                            <style>
+                              <class name="suggested-action"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="listenbrainz_feedback_row">
+                    <property name="title" translatable="yes">Connection Status</property>
+                    <property name="subtitle" translatable="yes"></property>
+                    <property name="subtitle-lines">4</property>
+                    <property name="subtitle-selectable">true</property>
+                    <property name="visible">false</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="listenbrainz_enable_row">
+                <property name="icon-name">media-playlist-repeat-symbolic</property>
+                <property name="title" translatable="yes">Enable ListenBrainz</property>
+                <property name="subtitle" translatable="yes">Send completed plays to ListenBrainz.</property>
+                <property name="activatable_widget">listenbrainz_enabled_btn</property>
+                <child>
+                  <object class="GtkSwitch" id="listenbrainz_enabled_btn">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="listenbrainz_now_playing_row">
+                <property name="icon-name">media-playback-start-symbolic</property>
+                <property name="title" translatable="yes">Send Now Playing</property>
+                <property name="subtitle" translatable="yes">Show the current track on your ListenBrainz profile while it plays.</property>
+                <property name="activatable_widget">listenbrainz_now_playing_btn</property>
+                <child>
+                  <object class="GtkSwitch" id="listenbrainz_now_playing_btn">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="listenbrainz_queue_row">
+                <property name="icon-name">folder-download-symbolic</property>
+                <property name="title" translatable="yes">Pending Queue</property>
+                <property name="subtitle" translatable="yes">Pending: 0 listens</property>
+                <property name="subtitle-lines">2</property>
+                <child>
+                  <object class="GtkButton" id="listenbrainz_retry_btn">
+                    <property name="label" translatable="yes">Retry Now</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="listenbrainz_clear_queue_row">
+                <property name="icon-name">user-trash-symbolic</property>
+                <property name="title" translatable="yes">Clear ListenBrainz Queue</property>
+                <property name="subtitle" translatable="yes">Removes listens waiting to be sent to ListenBrainz.</property>
+                <property name="subtitle-lines">2</property>
+                <child>
+                  <object class="GtkButton" id="listenbrainz_clear_queue_btn">
+                    <property name="label" translatable="yes">Clear…</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="listenbrainz_connection_row">
+                <property name="icon-name">network-transmit-receive-symbolic</property>
+                <property name="title" translatable="yes">Connection</property>
+                <property name="subtitle" translatable="yes">Connect a ListenBrainz account to sync your listening history.</property>
+                <property name="subtitle-lines">2</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">6</property>
+                    <property name="valign">center</property>
+                    <child>
+                      <object class="GtkButton" id="listenbrainz_revoke_btn">
+                        <property name="label" translatable="yes">Revoke on ListenBrainz</property>
+                        <property name="valign">center</property>
+                        <style>
+                          <class name="flat"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="listenbrainz_disconnect_btn">
+                        <property name="label" translatable="yes">Disconnect…</property>
+                        <property name="valign">center</property>
+                        <style>
+                          <class name="suggested-action"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
       </object>
     </child>
   </template>

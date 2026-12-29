@@ -22,6 +22,8 @@ sources = [
   'ui/playlist-dialog.vala',
   'ui/preferences.vala',
   'ui/stable-label.vala',
+  'ui/stats-page.vala',
+  'ui/stats-widgets.vala',
   'ui/store-panel.vala',
   'ui/taglist-dialog.vala',
   'ui/volume-button.vala',

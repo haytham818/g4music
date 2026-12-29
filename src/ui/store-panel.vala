@@ -59,6 +59,7 @@ namespace G4 {
         private MusicList _current_list;
         private LibraryMusicList _library_list;
         private QueueMusicList _queue_list;
+        private StatsPage _stats_page;
         private MusicLibrary _library;
         private string? _library_uri = null;
         private Gdk.Paintable _loading_paintable;
@@ -102,6 +103,9 @@ namespace G4 {
             _album_stack.add (_album_list, PageName.ALBUM);
             _album_stack.bind_property ("visible-child", this, "visible-child");
             stack_view.add_titled (_album_stack.widget, PageName.ALBUM, _("Albums")).icon_name = "drive-multidisk-symbolic";
+
+            _stats_page = new StatsPage (app);
+            stack_view.add_titled (_stats_page, PageName.STATS, _("Stats")).icon_name = "document-open-recent-symbolic";
 
             stack_view.transition_type = Gtk.StackTransitionType.SLIDE_LEFT_RIGHT;
             stack_view.bind_property ("visible-child", this, "visible-child");
@@ -211,6 +215,7 @@ namespace G4 {
                 }
                 if (value is MusicList) {
                     var list = _current_list = (MusicList) value;
+                    search_btn.visible = true;
                     indicator.visible = _current_list.modified;
                     sort_btn.visible = _current_list == _library_list;
                     _search_mode = SearchMode.ANY;
@@ -218,6 +223,12 @@ namespace G4 {
 
                     var scroll = !_overlayed_lists.remove (list);
                     set_to_current_music (scroll);
+                } else if (value == _stats_page) {
+                    sort_btn.visible = false;
+                    search_btn.visible = false;
+                    indicator.visible = false;
+                    if (search_btn.active)
+                        search_btn.active = false;
                 }
                 save_current_page ();
             }
@@ -264,6 +275,8 @@ namespace G4 {
         }
 
         public void start_search (string text, uint mode = SearchMode.ANY) {
+            if (stack_view.visible_child == _stats_page)
+                return;
             switch (mode) {
                 case SearchMode.ALBUM:
                     stack_view.visible_child = _album_stack.widget;
@@ -288,6 +301,8 @@ namespace G4 {
         }
 
         public bool toggle_search () {
+            if (stack_view.visible_child == _stats_page)
+                return false;
             search_btn.active = ! search_btn.active;
             return search_btn.active;
         }
@@ -608,6 +623,8 @@ namespace G4 {
                 stack_view.transition_type = Gtk.StackTransitionType.NONE;
                 stack_view.visible_child_name = (!)page;
                 stack_view.transition_type = Gtk.StackTransitionType.SLIDE_LEFT_RIGHT;
+                if ((!)page == PageName.STATS)
+                    return true;
                 var stk = get_current_stack ();
                 if (stk != null) {
                     var stack = (!)stk;

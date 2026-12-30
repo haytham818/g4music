@@ -55,6 +55,7 @@ namespace G4 {
         public override void startup () {
             base.startup ();
 
+
             //  Must load tag cache after the app register (GLib init), to make sort works
             _loader.load_tag_cache ();
 
@@ -346,7 +347,7 @@ namespace G4 {
 
         public string name {
             get {
-                return _("Gapless");
+                return "Neiro";
             }
         }
 

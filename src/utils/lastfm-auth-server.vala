@@ -52,7 +52,7 @@ namespace G4 {
                 error_message = _("Invalid Last.fm callback port");
                 return false;
             }
-            var server = new Soup.Server ("server-header", "g4music");
+            var server = new Soup.Server ("server-header", "neiro");
             server.add_handler (_path, handle_request);
             try {
                 server.listen_local (_port, Soup.ServerListenOptions.IPV4_ONLY);
@@ -85,7 +85,7 @@ namespace G4 {
                 send_text (msg, 400, _("Invalid authorization callback"));
                 return;
             }
-            send_text (msg, 200, _("Last.fm authorization complete. You can return to Gapless."));
+            send_text (msg, 200, _("Last.fm authorization complete. You can return to Neiro."));
             token_received (token);
         }
 

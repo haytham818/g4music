@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <title>Neiro application icon source</title>
+  <defs>
+    <linearGradient id="porc" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#FBF8F1"/>
+      <stop offset="1" stop-color="#ECE4D4"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="27" fill="url(#porc)"/>
+  <rect x="7" y="7" width="114" height="114" rx="26" fill="none" stroke="#3A2E1E" stroke-opacity="0.09" stroke-width="2"/>
+  <path d="M11.22 54.13 A 74 74 0 0 1 116.78 54.13" fill="none" stroke="#2B2D42" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="49.41" y1="90.89" x2="18.85" y2="59.24" stroke="#2E7D74" stroke-width="10" stroke-linecap="round"/>
+  <line x1="56.13" y1="86.53" x2="39.65" y2="45.73" stroke="#E5A33B" stroke-width="10" stroke-linecap="round"/>
+  <line x1="64.00" y1="85.00" x2="64.00" y2="41.00" stroke="#D94B38" stroke-width="10" stroke-linecap="round"/>
+  <line x1="71.87" y1="86.53" x2="88.35" y2="45.73" stroke="#3E4C8C" stroke-width="10" stroke-linecap="round"/>
+  <line x1="78.59" y1="90.89" x2="109.15" y2="59.24" stroke="#8E3B63" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="64" cy="106" r="9.5" fill="#232438"/>
+  <circle cx="64" cy="106" r="3.5" fill="#F4EFE6"/>
+</svg>

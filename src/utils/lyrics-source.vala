@@ -100,7 +100,7 @@ namespace G4 {
         protected const double ARTIST_WEIGHT = 50.0;
         protected const double DURATION_WEIGHT = 1000.0;
 
-        private const string USER_AGENT = "G4Music/4.6.2 (https://github.com/haytham818/g4music)";
+        private const string USER_AGENT = "Neiro/4.6.2 (https://github.com/haytham818/neiro)";
 
         private Soup.Session _session;
 

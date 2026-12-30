@@ -408,6 +408,8 @@ namespace G4 {
             return ((!) node).get_string () ?? "";
         }
 
+        //  Intentionally keep the legacy keyring schema and service attributes:
+        //  they identify already-stored secrets in KWallet/Gnome Keyring, not branding.
         private Secret.Schema schema {
             get {
                 if (_schema == null) {
@@ -446,7 +448,7 @@ namespace G4 {
         private async bool keyring_store_lf_async (string json, Cancellable? cancellable) throws Error {
             var attrs = make_lf_attributes ();
             return yield Secret.password_storev (schema, attrs, null,
-                "Gapless Last.fm credentials", json, cancellable);
+                "Neiro Last.fm credentials", json, cancellable);
         }
 
         private async bool keyring_clear_lf_async (Cancellable? cancellable) throws Error {
@@ -463,7 +465,7 @@ namespace G4 {
         private async bool keyring_store_lb_async (string json, Cancellable? cancellable) throws Error {
             var attrs = make_lb_attributes ();
             return yield Secret.password_storev (schema, attrs, null,
-                "Gapless ListenBrainz credentials", json, cancellable);
+                "Neiro ListenBrainz credentials", json, cancellable);
         }
 
         private async bool keyring_clear_lb_async (Cancellable? cancellable) throws Error {

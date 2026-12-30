@@ -61,7 +61,7 @@ namespace G4 {
         public string api_key = "";
         public string api_secret = "";
         public string base_url = DEFAULT_BASE_URL;
-        public string user_agent = "G4Music/4.6.2";
+        public string user_agent = "Neiro/4.6.2";
         public uint min_request_interval_ms = 1000;
 
         private Soup.Session _session;
@@ -70,7 +70,7 @@ namespace G4 {
 
         public LastfmClient (string api_key = "", string api_secret = "",
                              string base_url = DEFAULT_BASE_URL,
-                             string user_agent = "G4Music/4.6.2",
+                             string user_agent = "Neiro/4.6.2",
                              uint min_request_interval_ms = 1000) {
             this.api_key = api_key;
             this.api_secret = api_secret;

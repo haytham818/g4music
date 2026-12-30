@@ -136,7 +136,7 @@ namespace G4 {
             if (interval_env.length > 0 && uint.try_parse (interval_env, out parsed_interval))
                 min_interval = parsed_interval;
             _client = new LastfmClient ("", "", api_base,
-                "G4Music/4.6.2 (https://github.com/haytham818/g4music)", min_interval);
+                "Neiro/4.6.2 (https://github.com/haytham818/neiro)", min_interval);
 
             string lb_base = Environment.get_variable ("G4MUSIC_LISTENBRAINZ_API_BASE") ?? "";
             if (lb_base.length == 0)
@@ -147,7 +147,7 @@ namespace G4 {
             if (lb_interval_env.length > 0 && uint.try_parse (lb_interval_env, out parsed_lb_interval))
                 lb_min_interval = parsed_lb_interval;
             _lb_client = new ListenBrainzClient (
-                "g4music/4.6.2 ( https://github.com/haytham818/g4music )",
+                "neiro/4.6.2 ( https://github.com/haytham818/neiro )",
                 lb_base, lb_min_interval);
 
             string cred_path = Environment.get_user_data_dir () + "/" + Config.APP_ID

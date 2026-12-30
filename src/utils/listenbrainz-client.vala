@@ -45,7 +45,7 @@ namespace G4 {
     //  point base_url at a local mock server.
     public class ListenBrainzClient : Object {
         public const string DEFAULT_BASE_URL = "https://api.listenbrainz.org";
-        public const string DEFAULT_USER_AGENT = "g4music/4.6.2 ( https://github.com/haytham818/g4music )";
+        public const string DEFAULT_USER_AGENT = "neiro/4.6.2 ( https://github.com/haytham818/neiro )";
         public const int64 MIN_TIMESTAMP = 1033430400;
 
         public string user_agent = DEFAULT_USER_AGENT;

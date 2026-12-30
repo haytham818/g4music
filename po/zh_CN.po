@@ -1452,8 +1452,8 @@ msgid "Invalid authorization callback"
 msgstr "无效的授权回调"
 
 #: src/utils/lastfm-auth-server.vala:88
-msgid "Last.fm authorization complete. You can return to Gapless."
-msgstr "Last.fm 授权完成。您可以返回无暇。"
+msgid "Last.fm authorization complete. You can return to Neiro."
+msgstr "Last.fm 授权完成。您可以返回 Neiro。"
 
 #: src/utils/lastfm-client.vala:164 src/utils/lastfm-client.vala:185
 #: src/utils/lastfm-client.vala:190 src/utils/lastfm-client.vala:196

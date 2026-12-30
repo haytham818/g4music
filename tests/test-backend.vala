@@ -1608,7 +1608,7 @@ private void test_lb_policy_and_headers () {
 private async void test_lb_client_async (AsyncState state) {
     var mock = new MockListenBrainzServer ();
     string token = "lb_secret_token";
-    var client = new ListenBrainzClient ("g4music/4.6.2 ( https://github.com/haytham818/g4music )",
+    var client = new ListenBrainzClient ("neiro/4.6.2 ( https://github.com/haytham818/neiro )",
         mock.base_url (), 0, 15, 3600, 0.0);
 
     //  validate-token success: GET, Token auth, user_name parsed.
@@ -1623,8 +1623,8 @@ private async void test_lb_client_async (AsyncState state) {
     assert (mock.last_method == "GET");
     assert (mock.last_path == "/1/validate-token");
     assert (mock.last_authorization == "Token " + token);
-    assert (mock.last_user_agent.contains ("g4music"));
-    assert (mock.last_user_agent.contains ("github.com/haytham818/g4music"));
+    assert (mock.last_user_agent.contains ("neiro"));
+    assert (mock.last_user_agent.contains ("github.com/haytham818/neiro"));
 
     //  invalid token HTTP 401.
     mock.set_response (401, "{\"code\":401,\"message\":\"Invalid token\",\"valid\":false}");
@@ -1652,7 +1652,7 @@ private async void test_lb_client_async (AsyncState state) {
     assert (mock.last_method == "POST");
     assert (mock.last_path == "/1/submit-listens");
     assert (mock.last_authorization == "Token " + token);
-    assert (mock.last_user_agent.contains ("g4music"));
+    assert (mock.last_user_agent.contains ("neiro"));
     assert (mock.last_content_type.contains ("application/json"));
     assert (!mock.last_body.contains ("listened_at"));
     var root = parse_json_obj (mock.last_body);

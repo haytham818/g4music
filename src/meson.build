@@ -66,6 +66,7 @@ conf.set_quoted('APP_ID', app_id)
 conf.set_quoted('CODE_NAME', meson.project_name())
 conf.set_quoted('VERSION', version)
 conf.set_quoted('LOCALEDIR', get_option('prefix') / get_option('localedir'))
+conf.set_quoted('DATADIR', get_option('prefix') / get_option('datadir'))
 configure_file(output: 'config.h', configuration: conf)
 
 c_name = meson.project_name()

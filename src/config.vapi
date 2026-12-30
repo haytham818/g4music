@@ -4,6 +4,7 @@ namespace Config {
     public const string CODE_NAME;
     public const string VERSION;
     public const string LOCALEDIR;
+    public const string DATADIR;
 }
 
 [CCode (cprefix = "")]

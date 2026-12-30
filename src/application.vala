@@ -104,7 +104,10 @@ namespace G4 {
             _lyrics = new LyricsManager (this);
             _listening = new ListeningManager (this);
 
-            _tray = new TrayIcon (application_id, name, application_id);
+            //  Plasma recolors icon-theme names in the tray to monochrome; a file path keeps full colour.
+            string tray_icon_file = Config.DATADIR + "/icons/hicolor/scalable/apps/" + application_id + ".svg";
+            string tray_icon = FileUtils.test (tray_icon_file, FileTest.EXISTS) ? tray_icon_file : application_id;
+            _tray = new TrayIcon (application_id, name, tray_icon);
             var tray = (!) _tray;
             tray.show_window.connect (show_main_window);
             tray.play_pause.connect (play_pause);

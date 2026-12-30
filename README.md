@@ -1,6 +1,5 @@
-<img align="left" alt="Neiro logo" src="data/icons/hicolor/scalable/apps/app.svg" width="96" height="96" />
+<h1><img alt="Neiro logo" src="data/icons/hicolor/scalable/apps/app.svg" width="44" height="44" /> Neiro</h1>
 
-# Neiro
 **每一曲，自有音色。** Sound in full colour.
 
 Neiro is a personal fork of [Gapless](https://gitlab.gnome.org/neithern/g4music) (originally G4Music, by Nanling), a lightweight GTK4 music player for large collections. Neiro keeps the fast core and gapless playback, and adds personal listening memory, scrobbling, and better support for East Asian music libraries.

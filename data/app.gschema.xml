@@ -77,6 +77,12 @@
       <default>3</default>
       <summary>Sort Mode</summary>
     </key>
+    <key name="play-mode" type="u">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Play Mode</summary>
+      <description>Playback mode: 0 = in order, 1 = single loop, 2 = shuffle.</description>
+    </key>
     <key name="leaflet-mode" type="i">
       <default>0</default>
     </key>

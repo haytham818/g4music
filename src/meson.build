@@ -36,6 +36,7 @@ sources = [
   'utils/lastfm-auth-server.vala',
   'utils/lastfm-client.vala',
   'utils/lastfm-credentials.vala',
+  'utils/legacy-migration.vala',
   'utils/listenbrainz-client.vala',
   'utils/listening-manager.vala',
   'utils/listening-types.vala',

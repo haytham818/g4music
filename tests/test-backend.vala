@@ -1997,8 +1997,108 @@ private void test_case_credentials_lb () {
     run_state_loop (state);
 }
 
+private string write_text_file (string path, string content) {
+    try {
+        FileUtils.set_contents (path, content);
+    } catch (Error e) {
+        error ("write %s failed: %s", path, e.message);
+    }
+    return path;
+}
+
+private void test_legacy_migration () {
+    string root = temp_dir ("migration");
+    string data_base = root + "/data";
+    string cache_base = root + "/cache";
+    string legacy_id = "com.example.neiro.test.legacy";
+    string new_id = "com.example.neiro.test.new";
+
+    //  Fake legacy user files and caches.
+    string legacy_data = data_base + "/" + legacy_id;
+    string legacy_cache = cache_base + "/" + legacy_id;
+    DirUtils.create_with_parents (legacy_data + "/subdir", 0700);
+    DirUtils.create_with_parents (legacy_cache + "/lyrics", 0700);
+    write_text_file (legacy_data + "/stats.db", "STATS-DB-V1");
+    write_text_file (legacy_data + "/stats.db-wal", "WAL-FRAMES");
+    write_text_file (legacy_data + "/lastfm-credentials.json", "{\"token\":\"abc\"}");
+    write_text_file (legacy_data + "/.hidden-marker", "hidden");
+    write_text_file (legacy_cache + "/playing.m3u", "file:///track1.mp3\n");
+    write_text_file (legacy_cache + "/lyrics/ignore.txt", "cached lyric");
+
+    //  Compile legacy and target GSettings schemas into an isolated source directory.
+    string schema_dir = root + "/schemas";
+    DirUtils.create_with_parents (schema_dir, 0700);
+    string xml =
+        "<schemalist>" +
+        "<schema id=\"" + legacy_id + "\" path=\"/com/example/neiro/test/legacy/\">" +
+        "<key name=\"music-dir\" type=\"s\"><default>''</default><summary>d</summary></key>" +
+        "<key name=\"compact-playlist\" type=\"b\"><default>false</default><summary>d</summary></key>" +
+        "<key name=\"legacy-only-key\" type=\"s\"><default>''</default><summary>d</summary></key>" +
+        "</schema>" +
+        "<schema id=\"" + new_id + "\" path=\"/com/example/neiro/test/new/\">" +
+        "<key name=\"music-dir\" type=\"s\"><default>''</default><summary>d</summary></key>" +
+        "<key name=\"compact-playlist\" type=\"b\"><default>false</default><summary>d</summary></key>" +
+        "</schema></schemalist>";
+    write_text_file (schema_dir + "/schemas.gschema.xml", xml);
+    try {
+        int status = 0;
+        bool ok = Process.spawn_command_line_sync ("glib-compile-schemas \"" + schema_dir + "\"", null, null, out status);
+        assert (ok && status == 0);
+    } catch (Error e) {
+        error ("glib-compile-schemas failed: %s", e.message);
+    }
+
+    var source = new SettingsSchemaSource.from_directory (schema_dir, null, true);
+    var legacy_schema = source.lookup (legacy_id, true);
+    var new_schema = source.lookup (new_id, true);
+    assert (legacy_schema != null && new_schema != null);
+
+    var legacy_settings = new Settings.full ((!) legacy_schema, null, null);
+    legacy_settings.set_string ("music-dir", "/home/test/Music");
+    legacy_settings.set_boolean ("compact-playlist", true);
+
+    var target = new Settings.full ((!) new_schema, null, null);
+    LegacyMigration.migrate (new_id, legacy_id, data_base, cache_base, source, target);
+
+    //  1. Settings values migrated, unknown legacy-only key ignored safely.
+    assert (target.get_string ("music-dir") == "/home/test/Music");
+    assert (target.get_boolean ("compact-playlist"));
+
+    //  2. Stats DB, WAL and credential fallback copied; hidden files and cache subdirs skipped.
+    string new_data = data_base + "/" + new_id;
+    string copied_db = "";
+    FileUtils.get_contents (new_data + "/stats.db", out copied_db);
+    assert (copied_db == "STATS-DB-V1");
+    assert (FileUtils.test (new_data + "/stats.db-wal", FileTest.EXISTS));
+    assert (FileUtils.test (new_data + "/lastfm-credentials.json", FileTest.EXISTS));
+    assert (!FileUtils.test (new_data + "/.hidden-marker", FileTest.EXISTS));
+
+    string new_cache = cache_base + "/" + new_id;
+    string copied_m3u = "";
+    FileUtils.get_contents (new_cache + "/playing.m3u", out copied_m3u);
+    assert (copied_m3u.has_prefix ("file:///track1.mp3"));
+    assert (!File.new_for_path (new_cache + "/lyrics").query_exists ());
+
+    //  3. Idempotency: marker prevents old settings from overwriting later changes,
+    //     and an existing target stats.db is never overwritten.
+    target.set_string ("music-dir", "/home/test/NewMusic");
+    legacy_settings.set_string ("music-dir", "/changed/again");
+    write_text_file (new_data + "/stats.db", "STATS-DB-NEW");
+    write_text_file (legacy_data + "/stats.db", "STATS-DB-OLD-2");
+    LegacyMigration.migrate (new_id, legacy_id, data_base, cache_base, source, target);
+    assert (target.get_string ("music-dir") == "/home/test/NewMusic");
+    string after_db = "";
+    FileUtils.get_contents (new_data + "/stats.db", out after_db);
+    assert (after_db == "STATS-DB-NEW");
+
+    //  4. Running with no legacy install present succeeds cleanly.
+    LegacyMigration.migrate ("com.example.neiro.test.nonexistent", "com.example.missing.legacy",
+                             root + "/empty_data", root + "/empty_cache", source, target);
+}
+
 int main (string[] args) {
     Test.init (ref args);
+    Test.add_func ("/migration/legacy_gapless", test_legacy_migration);
     Test.add_func ("/listen/thresholds", test_thresholds);
     Test.add_func ("/listen/tracker/threshold", test_tracker_threshold_boundaries);
     Test.add_func ("/listen/tracker/pause_seek", test_tracker_pause_seek);

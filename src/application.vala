@@ -55,6 +55,8 @@ namespace G4 {
         public override void startup () {
             base.startup ();
 
+            //  Bring settings, stats.db and queue over from legacy Gapless before opening them.
+            LegacyMigration.migrate (application_id);
 
             //  Must load tag cache after the app register (GLib init), to make sort works
             _loader.load_tag_cache ();

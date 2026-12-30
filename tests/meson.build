@@ -7,6 +7,7 @@ test_backend_sources = [
   join_paths(src_root, 'src/utils/lastfm-client.vala'),
   join_paths(src_root, 'src/utils/lastfm-auth-server.vala'),
   join_paths(src_root, 'src/utils/lastfm-credentials.vala'),
+  join_paths(src_root, 'src/utils/legacy-migration.vala'),
   join_paths(src_root, 'src/utils/listenbrainz-client.vala'),
   join_paths(src_root, 'tests/test-backend.vala'),
 ]
@@ -33,4 +34,8 @@ test_backend = executable(
   install: false,
 )
 
-test('listening backend', test_backend, suite: ['unit'])
+test(
+  'listening backend', test_backend,
+  suite: ['unit'],
+  env: ['GSETTINGS_BACKEND=memory'],
+)

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/com/github/neithern/g4music">
+  <gresource prefix="/io/github/haytham818/neiro">
     <file alias="style.css">gtk/style.css</file>
     <file alias="lyrics.css">gtk/lyrics.css</file>
     <file>gtk/help-overlay.ui</file>

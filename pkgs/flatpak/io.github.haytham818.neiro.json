@@ -1,9 +1,9 @@
 {
-    "app-id": "com.github.neithern.g4music",
+    "app-id": "io.github.haytham818.neiro",
     "runtime": "org.gnome.Platform",
     "runtime-version": "50",
     "sdk": "org.gnome.Sdk",
-    "command": "g4music",
+    "command": "neiro",
     "finish-args": [
         "--device=dri",
         "--share=ipc",
@@ -29,7 +29,7 @@
     ],
     "modules": [
         {
-            "name": "g4music",
+            "name": "neiro",
             "builddir": true,
             "buildsystem": "meson",
             "sources": [

@@ -17,7 +17,7 @@
     <launchable type="desktop-id">@app_id@.desktop</launchable>
     <provides>@app_id@.desktop</provides>
     <content_rating type="oars-1.1"/>
-    <translation type="gettext">g4music</translation>
+    <translation type="gettext">neiro</translation>
 
     <description>
         <p>Neiro is a personal fork of Gapless (by Nanling), a lightweight GTK4 music player built for large local collections, with a focus on listening memory and East Asian music libraries.</p>

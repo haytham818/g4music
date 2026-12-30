@@ -1,14 +1,14 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the g4music package.
+# This file is distributed under the same license as the neiro package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: g4music\n"
+"Project-Id-Version: neiro\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 02:28+0800\n"
+"POT-Creation-Date: 2026-12-30 04:47+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,110 +18,63 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: data/app.desktop.in:2 data/app.metainfo.xml.in:4 src/application.vala:349
-#: src/main.vala:24
-msgid "Gapless"
+#: data/app.desktop.in:2
+msgid "Neiro"
 msgstr ""
 
 #: data/app.desktop.in:3
 msgid "Music Player"
 msgstr ""
 
-#: data/app.desktop.in:4 data/app.metainfo.xml.in:7
+#: data/app.desktop.in:4
 msgid "Play your music elegantly"
 msgstr ""
 
 #: data/app.desktop.in:11
-msgid "music;sound;player;media;audio;playlist;"
+msgid "music;sound;player;media;audio;playlist;neiro;"
 msgstr ""
 
-#: data/app.metainfo.xml.in:24
+#: data/app.metainfo.xml.in:7
+msgid "Sound in full colour"
+msgstr ""
+
+#: data/app.metainfo.xml.in:23
 msgid ""
-"Gapless (AKA: G4Music) is a light weight music player written in GTK4, "
-"focuses on large music collection."
+"Neiro is a personal fork of Gapless (by Nanling), a lightweight GTK4 music "
+"player built for large local collections, with a focus on listening memory "
+"and East Asian music libraries."
 msgstr ""
 
 #: data/app.metainfo.xml.in:25
-msgid "Features"
+msgid "Listening history and statistics with a dedicated stats page."
+msgstr ""
+
+#: data/app.metainfo.xml.in:26
+msgid "Scrobbling to Last.fm and ListenBrainz, with offline queueing."
 msgstr ""
 
 #: data/app.metainfo.xml.in:27
-msgid ""
-"Supports most music file types, Samba and any other remote protocols "
-"(depends on GIO and GStreamer)."
+msgid "Search matching pinyin, kana and romaji in addition to plain text."
 msgstr ""
 
 #: data/app.metainfo.xml.in:28
 msgid ""
-"Fast loading and parsing thousands of music files in very few seconds, "
-"monitor local changes."
+"Online lyrics from NetEase, QQ Music and Kugou, with translations and a "
+"compact lyrics bar."
 msgstr ""
 
 #: data/app.metainfo.xml.in:29
-msgid ""
-"Low memory usage for large music collection with album covers (embedded and "
-"external), no thumbnail caches to store."
+msgid "Collaboration tracks grouped under each individual artist."
 msgstr ""
 
 #: data/app.metainfo.xml.in:30
-msgid ""
-"Group and sorts by album/artist/title, shuffle list, full-text searching."
+msgid "Gapless playback, ReplayGain normalization and audio peaks visualizer."
 msgstr ""
 
 #: data/app.metainfo.xml.in:31
 msgid ""
-"Fluent adaptive user interface for different screen (Desktop, Tablet, "
-"Mobile)."
-msgstr ""
-
-#: data/app.metainfo.xml.in:32
-msgid "Gaussian blurred cover as background, follows GNOME light/dark mode."
-msgstr ""
-
-#: data/app.metainfo.xml.in:33
-msgid ""
-"Supports creating and editing playlists, drag cover to change order or add "
-"to another playlist."
-msgstr ""
-
-#: data/app.metainfo.xml.in:34
-msgid "Supports drag and drop with other apps."
-msgstr ""
-
-#: data/app.metainfo.xml.in:35
-msgid "Supports audio peaks visualizer."
-msgstr ""
-
-#: data/app.metainfo.xml.in:36
-msgid "Supports gapless playback."
-msgstr ""
-
-#: data/app.metainfo.xml.in:37
-msgid "Supports normalizing volume with ReplayGain."
-msgstr ""
-
-#: data/app.metainfo.xml.in:38
-msgid "Supports specified audio sink."
-msgstr ""
-
-#: data/app.metainfo.xml.in:39
-msgid "Supports MPRIS control."
-msgstr ""
-
-#: data/app.metainfo.xml.in:50
-msgid "Main window"
-msgstr ""
-
-#: data/app.metainfo.xml.in:54
-msgid "Albums view"
-msgstr ""
-
-#: data/app.metainfo.xml.in:58
-msgid "Playing view"
-msgstr ""
-
-#: data/app.metainfo.xml.in:62
-msgid "Playlist view"
+"System tray icon on supported desktops, MPRIS control and a fast, adaptive "
+"GTK4 interface."
 msgstr ""
 
 #: src/gtk/help-overlay.ui:11
@@ -227,7 +180,7 @@ msgstr ""
 msgid "Single click to activate item"
 msgstr ""
 
-#: src/gtk/preferences.ui:68 src/application.vala:608
+#: src/gtk/preferences.ui:68 src/application.vala:611
 msgid "Keep playing after window closed"
 msgstr ""
 
@@ -668,19 +621,19 @@ msgstr ""
 msgid "Export cover failed"
 msgstr ""
 
-#: src/application.vala:454
+#: src/application.vala:457
 msgid "Save playlist failed"
 msgstr ""
 
-#: src/application.vala:644
+#: src/application.vala:647
 msgid "Playlist Files"
 msgstr ""
 
-#: src/application.vala:659
+#: src/application.vala:662
 msgid "Save playlist successfully"
 msgstr ""
 
-#: src/application.vala:810
+#: src/application.vala:813
 msgid "Keep playing"
 msgstr ""
 
@@ -689,11 +642,11 @@ msgstr ""
 msgid "translator-credits"
 msgstr ""
 
-#: src/ui/dialogs.vala:98 src/ui/dialogs.vala:110
+#: src/ui/dialogs.vala:99 src/ui/dialogs.vala:111
 msgid "No"
 msgstr ""
 
-#: src/ui/dialogs.vala:99 src/ui/dialogs.vala:110
+#: src/ui/dialogs.vala:100 src/ui/dialogs.vala:111
 msgid "Yes"
 msgstr ""
 
@@ -1467,7 +1420,7 @@ msgid "Invalid authorization callback"
 msgstr ""
 
 #: src/utils/lastfm-auth-server.vala:88
-msgid "Last.fm authorization complete. You can return to Gapless."
+msgid "Last.fm authorization complete. You can return to Neiro."
 msgstr ""
 
 #: src/utils/lastfm-client.vala:164 src/utils/lastfm-client.vala:185

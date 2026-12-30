@@ -1,54 +1,54 @@
-<img align="left" alt="Project logo" src="data/icons/hicolor/scalable/apps/app.svg" />
+<img align="left" alt="Neiro logo" src="data/icons/hicolor/scalable/apps/app.svg" width="96" height="96" />
 
-# Gapless
-Play your music elegantly.
+# Neiro
+**每一曲，自有音色。** Sound in full colour.
 
-<img src="https://gitlab.gnome.org/neithern/screenshots/-/raw/main/g4music/window.png" width="1134"/>
-<img src="https://gitlab.gnome.org/neithern/screenshots/-/raw/main/g4music/albums.png" width="1134"/>
-<img src="https://gitlab.gnome.org/neithern/screenshots/-/raw/main/g4music/playing.png" width="462"/>
-<img src="https://gitlab.gnome.org/neithern/screenshots/-/raw/main/g4music/playlist.png" width="466"/>
+Neiro is a personal fork of [Gapless](https://gitlab.gnome.org/neithern/g4music) (originally G4Music, by Nanling), a lightweight GTK4 music player for large collections. Neiro keeps the fast core and gapless playback, and adds personal listening memory, scrobbling, and better support for East Asian music libraries.
 
-Gapless (AKA: G4Music) is a light weight music player written in GTK4, focuses on large music collection.
+Licensed under **GPL-3.0-or-later**. Original code copyright © Nanling and contributors; Neiro modifications copyright © haytham818.
 
-## Features
+## What this fork adds
+- **Listening statistics & history**: local SQLite listening history and a dedicated Stats page.
+- **Last.fm & ListenBrainz scrobbling**: both services with independent offline queues, stored credentials in the desktop keyring.
+- **CJK-friendly search**: full-text search that also matches pinyin, kana and romaji.
+- **Online & bilingual lyrics**: lyrics from NetEase, QQ Music and Kugou, local sidecar priority, translation lines or translation-first mode, and a configurable lyrics bar.
+- **Library & playback tweaks**: collaboration tracks grouped under each individual artist, artist page album/song switch, playlist tab next to library, play-order view matching play mode, library view decoupled from queue, shuffle improvements, KDE/desktop system tray, and lyrics source ordering.
+
+## Inherited features
 - Supports most music file types, Samba and any other remote protocols (depends on GIO and GStreamer).
-- Fast loading and parsing thousands of music files in very few seconds, monitor local changes.
-- Low memory usage for large music collection with album covers (embedded and external), no thumbnail caches to store.
-- Group and sorts by album/artist/title, shuffle list, full-text searching.
-- Fluent adaptive user interface for different screen (Desktop, Tablet, Mobile).
-- Gaussian blurred cover as background, follows GNOME light/dark mode.
-- Supports creating and editing playlists, drag cover to change order or add to another playlist.
-- Supports drag and drop with other apps.
-- Supports audio peaks visualizer.
-- Supports gapless playback.
-- Supports normalizing volume with ReplayGain.
-- Supports specified audio sink.
-- Supports MPRIS control.
+- Fast loading and parsing thousands of music files in seconds, monitor local changes.
+- Low memory usage for large music collections with album covers, no thumbnail cache needed.
+- Adaptive GTK4/libadwaita interface for desktop, tablet and mobile; blurred cover background following light/dark mode.
+- Playlists with drag-to-order, drag and drop, ReplayGain volume normalization, specified audio sink, and MPRIS control.
 
-## Install from Flathub
-<a href="https://flathub.org/apps/com.github.neithern.g4music">
-<img src="https://flathub.org/assets/badges/flathub-badge-en.png" width="240"/></a>
+## Build & install (local user prefix)
 
-## Install from Snapcraft (unofficial)
-<a href="https://snapcraft.io/g4music">
-<img alt="Get it from the Snap Store" src="https://camo.githubusercontent.com/ab077b20ad9938c23fbdac223ab101df5ed27329bbadbe7f98bfd62d5808f0a7/68747470733a2f2f736e617063726166742e696f2f7374617469632f696d616765732f6261646765732f656e2f736e61702d73746f72652d626c61636b2e737667" data-canonical-src="https://snapcraft.io/static/images/badges/en/snap-store-black.svg" width="240" style="max-width: 100%;"> 
-
-## FreeBSD Dependencies
+Dependencies: `vala`, `meson`, `ninja`, `libadwaita`, `gtk4`, `gstreamer-1.0`, `gstreamer-tag-1.0`, `libsoup-3.0`, `json-glib-1.0`, `sqlite3`, `libsecret-1`, `gettext`, plus optional `icu-i18n` for better pinyin search.
 
 ```bash
-pkg install vala meson libadwaita gstreamer1-plugins-all gettext gtk4
+meson setup build --prefix="$HOME/.local" --buildtype=release
+meson compile -C build
+meson install -C build
+glib-compile-schemas "$HOME/.local/share/glib-2.0/schemas"
 ```
 
-## How to build 
-It is written in Vala, simple and clean code, with few third-party dependencies:
+Launch `Neiro` from the application menu or run `~/.local/bin/neiro`.
 
-1. Clone the code from gitlab.
-2. Install vala, develop packages of gtk4, libadwaita, gstreamer.
-3. Run in the project directory:
+### Upgrading from the old Gapless build
+On first startup Neiro automatically migrates from `com.github.neithern.g4music` to `io.github.haytham818.neiro` without deleting the old files:
+- GSettings preferences (when the legacy schema is still installed)
+- `stats.db` (listening history and pending scrobble queue) and file-based credential fallback
+- saved play queue (`playing.m3u`)
 
-    `meson setup build --buildtype=release`
+Keyring secrets (`Secret.Schema` name and attributes) intentionally keep their legacy identifiers so existing Last.fm / ListenBrainz authorizations in KWallet / GNOME Keyring keep working.
 
-    `meson install -C build`
+## Tests
 
-## Change Log
-Check the [release tags](https://gitlab.gnome.org/neithern/g4music/-/tags) for change log.
+```bash
+meson test -C build --print-errorlogs
+```
+
+## Rebrand & packaging identifiers
+- App ID: `io.github.haytham818.neiro`
+- Binary / gettext domain: `neiro`
+- Flatpak manifest: `pkgs/flatpak/io.github.haytham818.neiro.json` (local user installs do not require Flatpak)

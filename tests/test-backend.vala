@@ -8,7 +8,7 @@ private int _temp_seq = 0;
 private string temp_dir (string name) {
     int64 stamp = get_monotonic_time ();
     _temp_seq++;
-    string root = "/tmp/opencode/g4music-backend-tests";
+    string root = "/tmp/opencode/neiro-backend-tests";
     DirUtils.create_with_parents (root, 0700);
     string path = @"$root/$name-$stamp-$(_temp_seq)";
     DirUtils.create_with_parents (path, 0700);

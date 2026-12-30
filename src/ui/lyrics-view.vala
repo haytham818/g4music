@@ -1,6 +1,6 @@
 namespace G4 {
 
-    [GtkTemplate (ui = "/com/github/neithern/g4music/gtk/lyrics-view.ui")]
+    [GtkTemplate (ui = "/io/github/haytham818/neiro/gtk/lyrics-view.ui")]
     public class LyricsView : Gtk.Widget {
         [GtkChild]
         private unowned Gtk.ScrolledWindow scrolled;
@@ -103,7 +103,7 @@ namespace G4 {
                 return;
             _style_loaded = true;
             var provider = new Gtk.CssProvider ();
-            provider.load_from_resource ("/com/github/neithern/g4music/lyrics.css");
+            provider.load_from_resource ("/io/github/haytham818/neiro/lyrics.css");
             Gtk.StyleContext.add_provider_for_display ((!)display, provider,
                 (uint) (Gtk.STYLE_PROVIDER_PRIORITY_USER + 1));
         }

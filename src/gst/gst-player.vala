@@ -34,6 +34,7 @@ namespace G4 {
         private int _next_uri_requested = 0;
         private double _last_peak = 0;
         private LevelCalculator _peak_calculator = new LevelCalculator ();
+        private SpectrumCalculator _spectrum_calc = new SpectrumCalculator ();
         private Gst.State _state = Gst.State.NULL;
         private bool _seeking = false;
         private Gst.TagList? _tag_list = null;
@@ -225,7 +226,12 @@ namespace G4 {
             _pipeline?.set_state (Gst.State.PAUSED);
         }
 
+        public void get_spectrum_bands (float[] out_bands) {
+            _spectrum_calc.get_bands (out_bands);
+        }
+
         public void seek (Gst.ClockTime position) {
+            _spectrum_calc.clear ();
             if (_pipeline != null && !_seeking) {
                 //  print ("Seek: %g -> %g\n", to_second (_position), to_second (position));
                 _seeking = ((!)_pipeline).seek_simple (Gst.Format.TIME, Gst.SeekFlags.ACCURATE | Gst.SeekFlags.FLUSH, (int64) position);
@@ -260,6 +266,10 @@ namespace G4 {
 
         private void on_bus_message (Gst.Message message) {
             switch (message.type) {
+                case Gst.MessageType.ELEMENT:
+                    _spectrum_calc.handle_message (message);
+                    break;
+
                 case Gst.MessageType.ASYNC_DONE:
                     parse_position ();
                     _seeking = false;
@@ -325,11 +335,14 @@ namespace G4 {
                 Source.remove (_timer_handle);
                 _timer_handle = 0;
             }
+            if (state != Gst.State.PLAYING)
+                _spectrum_calc.clear ();
         }
 
         private void on_stream_start () {
             _last_error_code = 0;
             _peak_calculator.clear ();
+            _spectrum_calc.clear ();
             _tag_list = null;
             _tag_uri = _current_uri;
             _tag_parsed = false;
@@ -381,7 +394,12 @@ namespace G4 {
             }
             print ("Audio Sink: %s\n", _audio_sink?.name ?? "");
 
-            Gst.Pad? static_pad = (_replay_gain ?? _audio_sink)?.get_static_pad ("sink");
+            Gst.Element? entry = null;
+            var next = _replay_gain ?? _audio_sink;
+            if (sink_bin != null && next != null)
+                entry = _spectrum_calc.setup_chain ((!)sink_bin, (!)next);
+
+            Gst.Pad? static_pad = (entry ?? next)?.get_static_pad ("sink");
             if (static_pad != null) {
                 sink_bin?.add_pad (new Gst.GhostPad ("sink", (!)static_pad));
             } else {

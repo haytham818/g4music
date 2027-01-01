@@ -36,7 +36,7 @@ namespace G4 {
         [GtkChild]
         unowned Adw.ExpanderRow peak_row;
         [GtkChild]
-        unowned Gtk.Entry peak_entry;
+        unowned Adw.ComboRow peak_style_row;
         [GtkChild]
         unowned Gtk.Switch lyrics_btn;
         [GtkChild]
@@ -186,7 +186,8 @@ namespace G4 {
             settings.bind ("gapless-playback", gapless_btn, "active", SettingsBindFlags.DEFAULT);
 
             settings.bind ("show-peak", peak_row, "enable_expansion", SettingsBindFlags.DEFAULT);
-            settings.bind ("peak-characters", peak_entry, "text", SettingsBindFlags.DEFAULT);
+            peak_style_row.model = new Gtk.StringList ({_("Spectrum bars"), _("Mirrored spectrum"), _("Spectrum curve")});
+            settings.bind ("peak-style", peak_style_row, "selected", SettingsBindFlags.DEFAULT);
 
             GstPlayer.get_audio_sinks (_audio_sinks);
             var sink_names = new string[_audio_sinks.length];

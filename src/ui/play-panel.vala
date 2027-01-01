@@ -26,6 +26,7 @@ namespace G4 {
         private unowned Gtk.Label initial_label;
 
         private PlayBar _play_bar = new PlayBar ();
+        private float[] _spectrum_bands = new float[SpectrumCalculator.NUM_BANDS];
 
         private Application _app;
         private Leaflet _leaflet;
@@ -114,6 +115,8 @@ namespace G4 {
             }
             set {
                 _show_peak = value;
+                if (!value)
+                    _play_bar.clear_spectrum ();
                 on_player_state_changed (_app.player.state);
             }
         }
@@ -248,6 +251,8 @@ namespace G4 {
 
         private void on_player_state_changed (Gst.State state) {
             var playing = state == Gst.State.PLAYING;
+            if (!playing || !_show_peak)
+                _play_bar.clear_spectrum ();
             if (state >= Gst.State.PAUSED) {
                 var target = new Adw.CallbackAnimationTarget ((value) => _matrix_paintable.scale = value);
                 _scale_animation?.pause ();
@@ -280,8 +285,8 @@ namespace G4 {
                 _tick_last_time = now;
             }
             if (_show_peak) {
-                var peak = _app.player.peak;
-                _play_bar.peak = peak;
+                _app.player.get_spectrum_bands (_spectrum_bands);
+                _play_bar.update_spectrum (_spectrum_bands);
             }
             return true;
         }

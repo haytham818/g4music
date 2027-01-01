@@ -265,8 +265,20 @@ msgid "Show audio peak level"
 msgstr "显示音频峰值"
 
 #: src/gtk/preferences.ui:119
-msgid "Display characters"
-msgstr "显示的字符"
+msgid "Visualization style"
+msgstr "可视化样式"
+
+#: src/ui/preferences.vala:189
+msgid "Spectrum bars"
+msgstr "频谱柱状"
+
+#: src/ui/preferences.vala:189
+msgid "Mirrored spectrum"
+msgstr "镜像频谱"
+
+#: src/ui/preferences.vala:189
+msgid "Spectrum curve"
+msgstr "频谱曲线"
 
 #: src/gtk/preferences.ui:134
 msgid "Rotate album cover"

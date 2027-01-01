@@ -213,7 +213,19 @@ msgid "Show audio peak level"
 msgstr ""
 
 #: src/gtk/preferences.ui:131
-msgid "Display characters"
+msgid "Visualization style"
+msgstr ""
+
+#: src/ui/preferences.vala:189
+msgid "Spectrum bars"
+msgstr ""
+
+#: src/ui/preferences.vala:189
+msgid "Mirrored spectrum"
+msgstr ""
+
+#: src/ui/preferences.vala:189
+msgid "Spectrum curve"
 msgstr ""
 
 #: src/gtk/preferences.ui:146

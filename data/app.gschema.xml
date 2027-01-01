@@ -64,6 +64,11 @@
       <default>'='</default>
       <summary>Peak characters</summary>
     </key>
+    <key name="peak-style" type="u">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Peak visualization style</summary>
+    </key>
     <key name="show-peak" type="b">
       <default>true</default>
       <summary>Show audio peak level</summary>

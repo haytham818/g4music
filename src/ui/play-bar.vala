@@ -2,7 +2,7 @@ namespace G4 {
 
     public class PlayBar : Gtk.Box {
         private Gtk.Scale _seek = new Gtk.Scale (Gtk.Orientation.HORIZONTAL, null);
-        private PeakBar _peak = new PeakBar ();
+        private AudioVisualizer _peak = new AudioVisualizer ();
         private Gtk.Label _positive = new Gtk.Label ("0:00");
         private Gtk.Label _negative = new Gtk.Label ("0:00");
         private Gtk.Button _mode = new Gtk.Button ();
@@ -39,10 +39,9 @@ namespace G4 {
             overlay.add_overlay (_peak);
             append (overlay);
 
-            _peak.align = Pango.Alignment.CENTER;
             _peak.halign = Gtk.Align.CENTER;
+            _peak.valign = Gtk.Align.CENTER;
             _peak.width_request = 168;
-            _peak.add_css_class ("dim-label");
 
             _positive.halign = Gtk.Align.START;
             _positive.margin_start = 12;
@@ -103,14 +102,16 @@ namespace G4 {
 
             var settings = app.settings;
             settings.bind ("show-peak", _peak, "visible", SettingsBindFlags.DEFAULT);
-            settings.bind ("peak-characters", _peak, "characters", SettingsBindFlags.DEFAULT);
+            settings.bind ("peak-style", _peak, "style", SettingsBindFlags.DEFAULT);
             settings.bind ("remain-progress", this, "remain-progress", SettingsBindFlags.DEFAULT);
         }
 
-        public double peak {
-            set {
-                _peak.peak = value;
-            }
+        public void update_spectrum (float[] bands) {
+            _peak.update_spectrum (bands);
+        }
+
+        public void clear_spectrum () {
+            _peak.clear ();
         }
 
         public double position {
@@ -131,7 +132,7 @@ namespace G4 {
 
         public void on_size_changed (int bar_width, int bar_spacing) {
             var text_width = int.max (_positive.get_width (), _negative.get_width ());
-            _peak.width_request = bar_width - (text_width + _positive.margin_start + _negative.margin_end) * 2;
+            _peak.width_request = int.max (120, bar_width - (text_width + _positive.margin_start + _negative.margin_end) * 2);
             get_last_child ()?.set_margin_top (bar_spacing);
         }
 
